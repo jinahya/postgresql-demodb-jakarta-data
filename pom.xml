@@ -67,8 +67,6 @@
       The versions below are the ones upstream's pom names (version.* properties of the same name), so that what
       compiles here against its test-companion jar is what that jar was compiled against.
       -->
-    <!-- https://central.sonatype.com/artifact/io.github.jinahya/jinahya-persistence-test-utils/versions -->
-    <version.jinahya-persistence>0.6.9</version.jinahya-persistence>
 
   </properties>
 
@@ -124,17 +122,6 @@
         <artifactId>postgres-demonstration-persistence</artifactId>
         <version>${version.postgres-demonstration-persistence}</version>
         <classifier>test-companion</classifier>
-      </dependency>
-
-      <dependency>
-        <groupId>io.github.jinahya</groupId>
-        <artifactId>jinahya-persistence-utils</artifactId>
-        <version>${version.jinahya-persistence}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.github.jinahya</groupId>
-        <artifactId>jinahya-persistence-test-utils</artifactId>
-        <version>${version.jinahya-persistence}</version>
       </dependency>
 
       <dependency>
@@ -340,12 +327,12 @@
     </dependency>
     <dependency>
       <groupId>io.github.jinahya</groupId>
-      <artifactId>jinahya-persistence-utils</artifactId>
+      <artifactId>jinahya-persistence-utils-11</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>io.github.jinahya</groupId>
-      <artifactId>jinahya-persistence-test-utils</artifactId>
+      <artifactId>jinahya-persistence-test-utils-11</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- What the upstream randomizers fill instances with. -->
