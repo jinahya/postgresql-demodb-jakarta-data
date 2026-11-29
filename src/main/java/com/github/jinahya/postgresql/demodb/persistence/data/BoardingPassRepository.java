@@ -1,7 +1,8 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.BoardingPass;
-import com.github.jinahya.postgresql.demodb.persistence.BoardingPassId;
+import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedBoardingPass;
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedBoardingPass_;
 import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
@@ -24,8 +25,8 @@ import java.util.List;
  */
 @Repository
 public interface BoardingPassRepository
-        extends _Repository<BoardingPass, BoardingPassId>,
-                CrudRepository<BoardingPass, BoardingPassId> {
+        extends _Repository<BoardingPass, SegmentId>,
+                CrudRepository<BoardingPass, SegmentId> {
 
     // ----------------------------------------------------------------------------------- exercises
 
@@ -51,8 +52,8 @@ public interface BoardingPassRepository
      */
     @Find
     @OrderBy(MappedBoardingPass_.BOARDING_NO)
-    @OrderBy(MappedBoardingPass_.TICKET_NO)
-    List<BoardingPass> listByFlightId(@By(MappedBoardingPass_.FLIGHT_ID) Integer flightId);
+    @OrderBy(MappedBoardingPass.ATTRIBUTE_PATH_ID_TICKET_NO)
+    List<BoardingPass> listByFlightId(@By(MappedBoardingPass.ATTRIBUTE_PATH_ID_FLIGHT_ID) Integer flightId);
 
     /**
      * Selects the seat numbers with how many passes were issued for each

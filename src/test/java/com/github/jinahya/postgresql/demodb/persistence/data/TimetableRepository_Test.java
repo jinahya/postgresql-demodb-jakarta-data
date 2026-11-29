@@ -1,5 +1,11 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import java.util.List;
+import java.time.ZoneId;
+import com.github.jinahya.postgresql.demodb.persistence.Flight;
+import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
+import com.github.jinahya.postgresql.demodb.persistence.AirportData;
+import com.github.jinahya.persistence.test.util.EntityPersisterUtils;
 import com.github.jinahya.postgresql.demodb.persistence.Timetable;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -11,7 +17,6 @@ import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -36,6 +41,31 @@ class TimetableRepository_Test
         return OffsetDateTime.of(year, month, day, hour, 0, 0, 0, ZoneOffset.UTC);
     }
 
+
+    private static void persistAirportUnlessExists(final EntityManager em, final String airportCode) {
+        if (em.find(AirportData.class, airportCode) != null) {
+            return;
+        }
+        final var airport = AirportData.of(airportCode);
+        airport.setAirportName("en", "Airport " + airportCode);
+        airport.setCityName("en", "City " + airportCode);
+        airport.setCountryName("en", "Country " + airportCode);
+        airport.setCoordinates(List.of(0.0d, 0.0d));
+        airport.setTimezone(ZoneId.of("Europe/Moscow"));
+        em.persist(airport);
+    }
+
+    private static void persistAirplaneUnlessExists(final EntityManager em, final String airplaneCode) {
+        if (em.find(AirplaneData.class, airplaneCode) != null) {
+            return;
+        }
+        final var airplane = AirplaneData.of(airplaneCode);
+        airplane.setModelName("en", "Model " + airplaneCode);
+        airplane.setRange(5000);
+        airplane.setSpeed(800);
+        em.persist(airplane);
+    }
+
     /**
      * Inserts a row from the specified airport, departing at the specified instant, which is the
      * instant plus the specified hours in local time, into the view's table, and returns the row
@@ -43,7 +73,13 @@ class TimetableRepository_Test
      */
     private Timetable persistRow(final EntityManager em, final String departureAirport,
                                  final OffsetDateTime departure, final int localOffsetHours) {
-        final var flightId = ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE);
+        // the view's row refers to its flight, its airports and its airplane, foreign keys on the table H2 generates
+        // for the view
+        final var flightId = EntityPersisterUtils.newPersistedInstanceOf(em, Flight.class).getFlightId();
+        persistAirportUnlessExists(em, departureAirport);
+        persistAirportUnlessExists(em, "led");
+        persistAirplaneUnlessExists(em, "32n");
+        em.flush();
         em.createNativeQuery("""
                                      insert into timetable (flight_id, route_no, departure_airport, arrival_airport, status,
                                                             airplane_code, scheduled_departure, scheduled_departure_local,
@@ -88,7 +124,7 @@ class TimetableRepository_Test
             final var ids = persist();
             final var list =
                     getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                            "svo", NOW, NOW.plusHours(24));
+                            "svo", NOW.toInstant(), NOW.plusHours(24).toInstant());
             assertThat(list).extracting(Timetable::getFlightId)
                     .containsExactlyInAnyOrder(ids[0], ids[1]);
         }
@@ -98,14 +134,14 @@ class TimetableRepository_Test
             final var ids = persist();
             final var list =
                     getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                            "svo", NOW, NOW.plusHours(24));
+                            "svo", NOW.toInstant(), NOW.plusHours(24).toInstant());
             assertThat(list).extracting(Timetable::getFlightId).containsExactly(ids[1], ids[0]);
         }
 
         @Test
         void __emptyWhenNoneMatches() {
             assertThat(getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                    "svo", NOW, NOW.plusHours(24))).isEmpty();
+                    "svo", NOW.toInstant(), NOW.plusHours(24).toInstant())).isEmpty();
         }
 
         // a @Query parameter is bound as it is, unchecked; a comparison with NULL matches nothing
@@ -113,12 +149,12 @@ class TimetableRepository_Test
         void __nullArguments_matchNothing() {
             persist();
             final var repository = getRepositoryInstance();
-            final var to = NOW.plusHours(24);
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW,
+            final var to = NOW.plusHours(24).toInstant();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW.toInstant(),
                                                                                      to)).isEmpty();
             assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", null,
                                                                                      to)).isEmpty();
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", NOW,
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", NOW.toInstant(),
                                                                                      null)).isEmpty();
         }
     }

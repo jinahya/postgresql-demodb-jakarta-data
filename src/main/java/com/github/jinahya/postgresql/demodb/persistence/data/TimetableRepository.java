@@ -6,7 +6,7 @@ import jakarta.data.repository.Param;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -43,8 +43,8 @@ public interface TimetableRepository
             order by scheduledDeparture""")
     List<Timetable> listByDepartureAirportAndScheduledDepartureBetween(
             @Param("departureAirport") String departureAirport,
-            @Param("from") OffsetDateTime from,
-            @Param("to") OffsetDateTime to);
+            @Param("from") Instant from,
+            @Param("to") Instant to);
 
     /**
      * Counts the flights which depart on another local day than the UTC one

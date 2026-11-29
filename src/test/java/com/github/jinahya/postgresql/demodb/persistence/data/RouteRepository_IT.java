@@ -50,11 +50,11 @@ class RouteRepository_IT
         void __orderedByRouteNoThenValidity() {
             final var list = getRepositoryInstance().listByDepartureAirport("SVO");
             assertThat(list).extracting(Route::getRouteNo).isSorted();
-            assertThat(list).extracting(Route::getValidity)
-                    .startsWith("[\"2025-10-01 00:00:00+00\",\"2025-11-01 00:00:00+00\")",
-                                "[\"2025-11-01 00:00:00+00\",\"2025-12-01 00:00:00+00\")",
-                                "[\"2025-12-01 00:00:00+00\",\"2026-01-01 00:00:00+00\")",
-                                "[\"2026-01-01 00:00:00+00\",\"2026-02-01 00:00:00+00\")");
+            assertThat(list).extracting(r -> r.getId().getValidityRange((f, t) -> "[" + f + "," + t + ")"))
+                    .startsWith("[2025-10-01T00:00:00Z,2025-11-01T00:00:00Z)",
+                                "[2025-11-01T00:00:00Z,2025-12-01T00:00:00Z)",
+                                "[2025-12-01T00:00:00Z,2026-01-01T00:00:00Z)",
+                                "[2026-01-01T00:00:00Z,2026-02-01T00:00:00Z)");
         }
 
         @Test
@@ -77,11 +77,11 @@ class RouteRepository_IT
                     .containsExactly(tuple("PG0001", "339"), tuple("PG0001", "789"),
                                      tuple("PG0001", "789"),
                                      tuple("PG0001", "77W"));
-            assertThat(page.content()).extracting(Route::getValidity)
-                    .containsExactly("[\"2025-10-01 00:00:00+00\",\"2025-11-01 00:00:00+00\")",
-                                     "[\"2025-11-01 00:00:00+00\",\"2025-12-01 00:00:00+00\")",
-                                     "[\"2025-12-01 00:00:00+00\",\"2026-01-01 00:00:00+00\")",
-                                     "[\"2026-01-01 00:00:00+00\",\"2026-02-01 00:00:00+00\")");
+            assertThat(page.content()).extracting(r -> r.getId().getValidityRange((f, t) -> "[" + f + "," + t + ")"))
+                    .containsExactly("[2025-10-01T00:00:00Z,2025-11-01T00:00:00Z)",
+                                     "[2025-11-01T00:00:00Z,2025-12-01T00:00:00Z)",
+                                     "[2025-12-01T00:00:00Z,2026-01-01T00:00:00Z)",
+                                     "[2026-01-01T00:00:00Z,2026-02-01T00:00:00Z)");
         }
 
         @Test

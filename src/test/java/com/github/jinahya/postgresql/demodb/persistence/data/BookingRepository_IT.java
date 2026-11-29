@@ -7,6 +7,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.temporal.ChronoUnit;
+import java.time.Instant;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -24,10 +26,10 @@ import static org.assertj.core.api.Assertions.tuple;
 class BookingRepository_IT
         extends _Repository_IT<BookingRepository, Booking, String> {
 
-    private static final OffsetDateTime FROM =
-            OffsetDateTime.of(2025, 9, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final Instant FROM =
+            OffsetDateTime.of(2025, 9, 1, 0, 0, 0, 0, ZoneOffset.UTC).toInstant();
 
-    private static final OffsetDateTime TO = FROM.plusMinutes(1);
+    private static final Instant TO = FROM.plus(1, ChronoUnit.MINUTES);
 
     BookingRepository_IT() {
         super(BookingRepository.class, Booking.class, String.class);

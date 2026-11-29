@@ -3,6 +3,7 @@ package com.github.jinahya.postgresql.demodb.persistence.data;
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import com.github.jinahya.postgresql.demodb.persistence.Seat;
 import com.github.jinahya.postgresql.demodb.persistence.SeatId;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat_;
 import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
@@ -53,10 +54,10 @@ public interface SeatRepository
      * @return a list of the seats, by seat number.
      */
     @Find
-    @OrderBy(MappedSeat_.SEAT_NO)
+    @OrderBy(MappedSeat.ATTRIBUTE_PATH_ID_SEAT_NO)
     List<Seat> listByAirplaneCodeAndFareConditions(
-            @By(MappedSeat_.AIRPLANE_CODE) String airplaneCode,
-            @By(MappedSeat_.FARE_CONDITIONS) String fareConditions);
+            @By(MappedSeat.ATTRIBUTE_PATH_ID_AIRPLANE_CODE) String airplaneCode,
+            @By(MappedSeat_.FARE_CONDITIONS) MappedSeat.FareConditions fareConditions);
 
     /**
      * Selects every airplane with how many seats it has of each fare conditions, and in all
@@ -75,7 +76,7 @@ public interface SeatRepository
                    sum(case when s.fareConditions = 'Economy' then 1 else 0 end),
                    sum(case when s.fareConditions = 'Comfort' then 1 else 0 end),
                    sum(case when s.fareConditions = 'Business' then 1 else 0 end),
-                   count(s.seatNo)
+                   count(s.id.seatNo)
             from AirplaneData a
                      left join Seat s on s.airplaneData = a
             group by a

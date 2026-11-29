@@ -1,5 +1,8 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import java.time.Instant;
+import java.time.ZoneOffset;
+import com.github.jinahya.postgresql.demodb.persistence.__Entity_TestUtils;
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData;
 import com.github.jinahya.postgresql.demodb.persistence.Route;
@@ -41,15 +44,11 @@ class RouteRepository_Test
                                final AirportData departure,
                                final YearMonth month) {
         final var route = ObjectRandomizerUtils.newRandomizedInstanceOf(Route.class).orElseThrow();
-        final var validity = "[" + month.atDay(1) + " 00:00:00+00," + month.plusMonths(1).atDay(1) +
-                             " 00:00:00+00)";
-        route.setRouteNo(routeNo);
-        route.setValidity(validity);
-        route.setId(RouteId.of(routeNo, validity));
-        route.setDepartureAirportData(departure);
-        route.setArrivalAirportData(
-                EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class));
-        route.setAirplaneData(EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class));
+        route.setId(RouteId.of(routeNo, month.atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant(),
+                               month.plusMonths(1).atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
+        __Entity_TestUtils.setAssociations(
+                route, departure, EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class),
+                EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class));
         em.persist(route);
         return route;
     }
@@ -91,7 +90,9 @@ class RouteRepository_Test
             final var list = getRepositoryInstance().listByDepartureAirport(departure);
             assertThat(list).extracting(Route::getRouteNo)
                     .containsExactly("PG0001", "PG0001", "PG0002");
-            assertThat(list.get(0).getValidity()).isLessThan(list.get(1).getValidity());
+            final Instant first = list.get(0).getId().getValidityRange((f, t) -> f);
+            final Instant second = list.get(1).getId().getValidityRange((f, t) -> f);
+            assertThat(first).isBefore(second);
         }
 
         @Test
@@ -135,10 +136,10 @@ class RouteRepository_Test
             persist();
             final var page =
                     getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
-            assertThat(page.content()).extracting(Route::getValidity)
-                    .containsExactly("[2031-01-01 00:00:00+00,2031-02-01 00:00:00+00)",
-                                     "[2031-02-01 00:00:00+00,2031-03-01 00:00:00+00)",
-                                     "[2031-03-01 00:00:00+00,2031-04-01 00:00:00+00)");
+            assertThat(page.content()).extracting(r -> r.getId().getValidityRange((f, t) -> "[" + f + "," + t + ")"))
+                    .containsExactly("[2031-01-01T00:00:00Z,2031-02-01T00:00:00Z)",
+                                     "[2031-02-01T00:00:00Z,2031-03-01T00:00:00Z)",
+                                     "[2031-03-01T00:00:00Z,2031-04-01T00:00:00Z)");
         }
 
         @Test
@@ -150,8 +151,8 @@ class RouteRepository_Test
             assertThat(first.totalElements()).isEqualTo(3L);
             final var second =
                     getRepositoryInstance().listByRouteNo("PG0001", first.nextPageRequest());
-            assertThat(second.content()).extracting(Route::getValidity)
-                    .containsExactly("[2031-03-01 00:00:00+00,2031-04-01 00:00:00+00)");
+            assertThat(second.content()).extracting(r -> r.getId().getValidityRange((f, t) -> "[" + f + "," + t + ")"))
+                    .containsExactly("[2031-03-01T00:00:00Z,2031-04-01T00:00:00Z)");
         }
 
         // a @Query parameter is bound as it is, unchecked; a comparison with NULL matches nothing

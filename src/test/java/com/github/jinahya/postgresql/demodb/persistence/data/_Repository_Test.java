@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
@@ -57,6 +58,16 @@ abstract class _Repository_Test<R extends _Repository<T, K>, T, K>
         super(repositoryClass, entityClass, keyClass);
     }
 
+    /**
+     * Tells whether the entities of this repository can be read on H2; {@code false} for an entity whose mapping H2
+     * does not parse, which the {@code _IT} reads against the demonstration database instead.
+     *
+     * @return {@code true}, unless overridden.
+     */
+    boolean findAllRunsOnH2() {
+        return true;
+    }
+
     // -----------------------------------------------------------------------------------------------------------------
 
     @DisplayName("findAll()")
@@ -70,6 +81,7 @@ abstract class _Repository_Test<R extends _Repository<T, K>, T, K>
         @DisplayName("runs its SQL")
         @Test
         void __sql() {
+            assumeTrue(findAllRunsOnH2(), "the entity's mapping does not run on H2");
             assertThatCode(() -> {
                 try (var stream = getRepositoryInstance().findAll()) {
                     stream.forEach(e -> {

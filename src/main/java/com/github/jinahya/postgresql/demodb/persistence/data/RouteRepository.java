@@ -2,6 +2,7 @@ package com.github.jinahya.postgresql.demodb.persistence.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.Route;
 import com.github.jinahya.postgresql.demodb.persistence.RouteId;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedRoute;
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedRoute_;
 import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
@@ -40,8 +41,8 @@ public interface RouteRepository
      * @return a list of the routes from {@code departureAirport}, by route number and period.
      */
     @Find
-    @OrderBy(MappedRoute_.ROUTE_NO)
-    @OrderBy(MappedRoute_.VALIDITY)
+    @OrderBy(MappedRoute.ATTRIBUTE_PATH_ID_ROUTE_NO)
+    @OrderBy(MappedRoute.ATTRIBUTE_PATH_ID_VALIDITY)
     List<Route> listByDepartureAirport(@By(MappedRoute_.DEPARTURE_AIRPORT) String departureAirport);
 
     /**
@@ -52,7 +53,9 @@ public interface RouteRepository
      * The exercise shows the bounds of each period, which are PostgreSQL's {@code LOWER} and
      * {@code UPPER} of the range; JPQL has neither, so the route is selected whole, with its
      * {@code validity} as text. The order is in the query. A {@code @Query} parameter is bound
-     * unchecked; a {@code null} route number matches nothing.
+     * unchecked; a {@code null} route number matches nothing. The routes are ordered by their whole
+     * key, whose route number the query fixes, so by {@code validity}: Hibernate's processor does not
+     * resolve {@code id.validity}, a converted array.
      *
      * @param routeNo     the route number.
      * @param pageRequest the page to return.
@@ -61,7 +64,7 @@ public interface RouteRepository
     @Query("""
             select r
             from Route r
-            where r.routeNo = :routeNo
-            order by r.validity""")
+            where r.id.routeNo = :routeNo
+            order by r.id""")
     Page<Route> listByRouteNo(@Param("routeNo") String routeNo, PageRequest pageRequest);
 }

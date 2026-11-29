@@ -11,6 +11,7 @@ import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
 
+import java.time.ZoneId;
 import java.util.List;
 
 /**
@@ -35,7 +36,7 @@ public interface AirportDataRepository
      * @param timezone the time zone.
      * @param airports the number of airports in the time zone.
      */
-    record TimezoneAirportCount(String timezone, long airports) {
+    record TimezoneAirportCount(ZoneId timezone, long airports) {
 
     }
 
@@ -49,7 +50,7 @@ public interface AirportDataRepository
      */
     @Find
     @OrderBy(MappedAirportData_.AIRPORT_CODE)
-    List<AirportData> listByTimezone(@By(MappedAirportData_.TIMEZONE) String timezone);
+    List<AirportData> listByTimezone(@By(MappedAirportData_.TIMEZONE) ZoneId timezone);
 
     /**
      * Selects the time zones with how many airports each has ({@code DEMODB_AIRPORTS_DATA_I_02},

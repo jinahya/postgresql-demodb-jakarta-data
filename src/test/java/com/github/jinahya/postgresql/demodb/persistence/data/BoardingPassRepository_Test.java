@@ -1,7 +1,9 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import java.time.temporal.ChronoUnit;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.BoardingPass;
-import com.github.jinahya.postgresql.demodb.persistence.BoardingPassId;
+import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
 import com.github.jinahya.postgresql.demodb.persistence.Flight;
 import com.github.jinahya.postgresql.demodb.persistence.Segment;
 import com.github.jinahya.postgresql.demodb.persistence.Ticket;
@@ -25,10 +27,10 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 @AddBeanClasses(BoardingPassRepository_.class)
 class BoardingPassRepository_Test
-        extends _Repository_Test<BoardingPassRepository, BoardingPass, BoardingPassId> {
+        extends _Repository_Test<BoardingPassRepository, BoardingPass, SegmentId> {
 
     BoardingPassRepository_Test() {
-        super(BoardingPassRepository.class, BoardingPass.class, BoardingPassId.class);
+        super(BoardingPassRepository.class, BoardingPass.class, SegmentId.class);
     }
 
     // -----------------------------------------------------------------------------------------------------------------
@@ -43,7 +45,7 @@ class BoardingPassRepository_Test
         final var ticket = EntityPersisterUtils.newPersistedInstanceOf(em, Ticket.class);
         em.flush();
         final var segment = Segment.of(ticket, flight);
-        segment.setFareConditions("Economy");
+        segment.setFareConditions(MappedSeat.FareConditions.ECONOMY);
         segment.setPrice(new java.math.BigDecimal("3250.00"));
         em.persist(segment);
         em.flush();
@@ -51,7 +53,7 @@ class BoardingPassRepository_Test
         pass.setSeatNo(seatNo);
         pass.setBoardingNo(boardingNo);
         pass.setBoardingTime(
-                boardingNo == null ? null : flight.getScheduledDeparture().minusMinutes(30));
+                boardingNo == null ? null : flight.getScheduledDeparture().minus(30, ChronoUnit.MINUTES));
         em.persist(pass);
         return pass;
     }
@@ -110,14 +112,17 @@ class BoardingPassRepository_Test
     @Nested
     class SelectBoardedCountsBySeatNoTest {
 
-        // seat 20D boarded three times, 22D twice, 1A once
+        // seat 20D boarded three times, 22D twice, 1A once; over three flights, since a seat boards once a flight
+        // (boarding_passes' unique key on flight_id and seat_no)
         private void persist() {
             entityManagerFactory.runInTransaction(em -> {
-                final var flight = EntityPersisterUtils.newPersistedInstanceOf(em, Flight.class);
-                em.flush();
-                int boardingNo = 1;
-                for (final var seatNo : new String[]{"22D", "20D", "1A", "20D", "22D", "20D"}) {
-                    persistPass(em, flight, seatNo, boardingNo++);
+                for (final var seatNos : new String[][]{{"22D", "20D", "1A"}, {"20D", "22D"}, {"20D"}}) {
+                    final var flight = EntityPersisterUtils.newPersistedInstanceOf(em, Flight.class);
+                    em.flush();
+                    int boardingNo = 1;
+                    for (final var seatNo : seatNos) {
+                        persistPass(em, flight, seatNo, boardingNo++);
+                    }
                 }
             });
         }

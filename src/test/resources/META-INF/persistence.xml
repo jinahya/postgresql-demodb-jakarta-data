@@ -17,8 +17,11 @@
   <persistence-unit name="demonstration-test" transaction-type="RESOURCE_LOCAL">
     <description>Persistence Unit for an In-Memory DB</description>
     <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-    <class>com.github.jinahya.postgresql.demodb.persistence.converter.IntegerListArrayConverter</class>
-    <class>com.github.jinahya.postgresql.demodb.persistence.converter.IntervalConverter</class>
+    <class>com.github.jinahya.persistence.more.converter.jakartajson.JsonpAttributeConverter$OfString$OfJsonObject
+        </class>
+    <class>com.github.jinahya.postgresql.demodb.persistence.PointAttributeConverter</class>
+    <class>com.github.jinahya.postgresql.demodb.persistence.RouteId$ValidityConverter</class>
+    <class>com.github.jinahya.persistence.more.converter.javatime.ZoneIdStringAttributeConverter</class>
     <class>com.github.jinahya.postgresql.demodb.persistence.AirplaneData</class>
     <class>com.github.jinahya.postgresql.demodb.persistence.AirportData</class>
     <class>com.github.jinahya.postgresql.demodb.persistence.Booking</class>
@@ -39,8 +42,10 @@
       <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
       <!-- https://www.h2database.com/html/features.html#compatibility -->
       <!-- the H2 upstream's in-memory unit runs on: PostgreSQL mode, and NULL sorting last on ASC as PostgreSQL has it -->
+      <!-- INIT=...: H2 has no tstzrange, which RouteId's validity names as its columnDefinition; a domain, as
+           upstream's test unit has it -->
       <property name="jakarta.persistence.jdbc.url"
-                value="jdbc:h2:mem:;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH"/>
+                value="jdbc:h2:mem:;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;INIT=CREATE DOMAIN IF NOT EXISTS tstzrange AS VARCHAR(255)"/>
       <property name="jakarta.persistence.jdbc.user" value="sa"/>
       <property name="jakarta.persistence.jdbc.password" value="password"/>
       <property name="hibernate.format_sql" value="true"/>
@@ -53,8 +58,11 @@
   <persistence-unit name="demonstration-it" transaction-type="RESOURCE_LOCAL">
     <description>Persistence Unit for a Physical Database</description>
     <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
-    <class>com.github.jinahya.postgresql.demodb.persistence.converter.IntegerListArrayConverter</class>
-    <class>com.github.jinahya.postgresql.demodb.persistence.converter.IntervalConverter</class>
+    <class>com.github.jinahya.persistence.more.converter.jakartajson.JsonpAttributeConverter$OfString$OfJsonObject
+        </class>
+    <class>com.github.jinahya.postgresql.demodb.persistence.PointAttributeConverter</class>
+    <class>com.github.jinahya.postgresql.demodb.persistence.RouteId$ValidityConverter</class>
+    <class>com.github.jinahya.persistence.more.converter.javatime.ZoneIdStringAttributeConverter</class>
     <class>com.github.jinahya.postgresql.demodb.persistence.AirplaneData</class>
     <class>com.github.jinahya.postgresql.demodb.persistence.AirportData</class>
     <class>com.github.jinahya.postgresql.demodb.persistence.Booking</class>

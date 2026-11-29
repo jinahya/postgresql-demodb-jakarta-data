@@ -1,5 +1,7 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.AirportData;
+import com.github.jinahya.persistence.test.util.EntityPersisterUtils;
 import com.github.jinahya.postgresql.demodb.persistence.Airport;
 import jakarta.data.page.PageRequest;
 import jakarta.inject.Inject;
@@ -50,7 +52,9 @@ class AirportRepository_Test
      * back.
      */
     private Airport persistAirport(final EntityManager em, final String country) {
-        final var code = randomCode();
+        // the view's row refers to its airports_data row, a foreign key on the table H2 generates for the view
+        final var code = EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class).getAirportCode();
+        em.flush();
         em.createNativeQuery("""
                                      insert into airports (airport_code, airport_name, city, country, coordinates, timezone)
                                      values (?1, ?2, ?3, ?4, ?5, ?6)""")

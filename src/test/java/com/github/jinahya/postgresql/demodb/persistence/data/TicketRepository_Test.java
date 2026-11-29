@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.__Entity_TestUtils;
 import com.github.jinahya.postgresql.demodb.persistence.Booking;
 import com.github.jinahya.postgresql.demodb.persistence.Ticket;
 import jakarta.data.page.PageRequest;
@@ -35,7 +36,7 @@ class TicketRepository_Test
                                  final String passengerName) {
         final var ticket =
                 ObjectRandomizerUtils.newRandomizedInstanceOf(Ticket.class).orElseThrow();
-        ticket.setBooking(booking);
+        __Entity_TestUtils.setBooking(ticket, booking);
         ticket.setPassengerId(passengerId);
         ticket.setPassengerName(passengerName);
         em.persist(ticket);
@@ -95,16 +96,16 @@ class TicketRepository_Test
     @Nested
     class SelectTicketCountsByPassengerTest {
 
-        // three tickets of one passenger, two of another, one of a third
+        // three tickets of one passenger, two of another, one of a third; a booking each, since a booking holds at
+        // most one outbound and one return ticket of a passenger (tickets' unique key on book_ref, passenger_id and
+        // outbound)
         private void persist() {
             entityManagerFactory.runInTransaction(em -> {
-                final var booking = EntityPersisterUtils.newPersistedInstanceOf(em, Booking.class);
-                persistTicket(em, booking, "KR 2", "Two");
-                persistTicket(em, booking, "KR 1", "One");
-                persistTicket(em, booking, "KR 3", "Three");
-                persistTicket(em, booking, "KR 3", "Three");
-                persistTicket(em, booking, "KR 2", "Two");
-                persistTicket(em, booking, "KR 3", "Three");
+                for (final var passenger : new String[][]{{"KR 2", "Two"}, {"KR 1", "One"}, {"KR 3", "Three"},
+                                                         {"KR 3", "Three"}, {"KR 2", "Two"}, {"KR 3", "Three"}}) {
+                    final var booking = EntityPersisterUtils.newPersistedInstanceOf(em, Booking.class);
+                    persistTicket(em, booking, passenger[0], passenger[1]);
+                }
             });
         }
 

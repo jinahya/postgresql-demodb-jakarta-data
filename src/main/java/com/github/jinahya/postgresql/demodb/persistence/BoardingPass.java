@@ -24,25 +24,67 @@ import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedBoardingPas
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSegment;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * An entity which maps the {@value MappedBoardingPass#TABLE_NAME} table, extending
  * {@link MappedBoardingPass} with what is an application's to decide: its associations, their fetch
  * types and their cascades.
  * <p>
- * The identifier is the inherited pair of {@code @Id} attributes, named by {@link BoardingPassId}
- * through {@link IdClass @IdClass}.
+ * The identifier is {@link SegmentId}.
+ * <p>
+ * The table's two unique constraints, a boarding number and a seat each once per flight, are
+ * declared with {@link UniqueConstraint @UniqueConstraint}, under the names the database gives
+ * them, so that a schema generated from the mapping, the test unit's, has them too.
  *
  * @author Jin Kwon &lt;onacit_at_gmail.com&gt;
  */
-@IdClass(BoardingPassId.class)
+@NamedQuery(
+        name = "selectAllByFlightIdOrderByBoardingNoAac",
+        query = """
+                SELECT e
+                FROM BoardingPass AS e
+                WHERE e.id.flightId = :flightId
+                ORDER BY e.boardingNo ASC"""
+)
+@NamedQuery(
+        name = "selectByFlightIdAndBoardingNo",
+        query = """
+                SELECT e
+                FROM BoardingPass AS e
+                WHERE e.id.flightId = :flightId AND e.boardingNo = :boardingNo"""
+)
+@NamedQuery(
+        name = "selectAllByFlightIdOrderBySeatNoAsc",
+        query = """
+                SELECT e
+                FROM BoardingPass AS e
+                WHERE e.id.flightId = :flightId
+                ORDER BY e.seatNo ASC"""
+)
+@NamedQuery(
+        name = "selectByFlightIdAndSeatNo",
+        query = """
+                SELECT e
+                FROM BoardingPass AS e
+                WHERE e.id.flightId = :flightId AND e.seatNo = :seatNo"""
+)
 @Entity
-@Table(name = MappedBoardingPass.TABLE_NAME)
+@Table(name = MappedBoardingPass.TABLE_NAME,
+        uniqueConstraints = {
+                @UniqueConstraint(name = "boarding_passes_flight_id_boarding_no_key",
+                        columnNames = {MappedBoardingPass.COLUMN_NAME_FLIGHT_ID,
+                                MappedBoardingPass.COLUMN_NAME_BOARDING_NO}),
+                @UniqueConstraint(name = "boarding_passes_flight_id_seat_no_key",
+                        columnNames = {MappedBoardingPass.COLUMN_NAME_FLIGHT_ID,
+                                MappedBoardingPass.COLUMN_NAME_SEAT_NO})
+        }
+)
 public class BoardingPass
         extends MappedBoardingPass {
 
@@ -54,8 +96,7 @@ public class BoardingPass
      */
     public static BoardingPass of(final Segment segment) {
         final var instance = new BoardingPass();
-        instance.setTicketNo(segment.getTicketNo());
-        instance.setFlightId(segment.getFlightId());
+        instance.setId(SegmentId.of(segment.getTicketNo(), segment.getFlightId()));
         instance.segment = segment;
         return instance;
     }
@@ -63,7 +104,7 @@ public class BoardingPass
     /**
      * Creates a new instance.
      */
-    public BoardingPass() {
+    protected BoardingPass() {
         super();
     }
 
@@ -79,20 +120,20 @@ public class BoardingPass
         return segment;
     }
 
-    // -----------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumns({
             @JoinColumn(name = COLUMN_NAME_TICKET_NO,
-                        referencedColumnName = MappedSegment.COLUMN_NAME_TICKET_NO,
-                        nullable = false,
-                        insertable = false,
-                        updatable = false
+                    referencedColumnName = MappedSegment.COLUMN_NAME_TICKET_NO,
+                    nullable = false,
+                    insertable = false,
+                    updatable = false
             ),
             @JoinColumn(name = COLUMN_NAME_FLIGHT_ID,
-                        referencedColumnName = MappedSegment.COLUMN_NAME_FLIGHT_ID,
-                        nullable = false,
-                        insertable = false,
-                        updatable = false
+                    referencedColumnName = MappedSegment.COLUMN_NAME_FLIGHT_ID,
+                    nullable = false,
+                    insertable = false,
+                    updatable = false
             )
     })
     private Segment segment;

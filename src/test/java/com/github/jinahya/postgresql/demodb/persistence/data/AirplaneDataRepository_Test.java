@@ -2,7 +2,6 @@ package com.github.jinahya.postgresql.demodb.persistence.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import jakarta.data.page.PageRequest;
-import com.github.jinahya.object.randomizer.ObjectRandomizerUtils;
 import com.github.jinahya.persistence.test.util.EntityPersisterUtils;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManagerFactory;
@@ -34,11 +33,11 @@ class AirplaneDataRepository_Test
     private AirplaneData persistAirplane(final jakarta.persistence.EntityManager em,
                                          final int range,
                                          final int speed) {
-        final var airplane =
-                ObjectRandomizerUtils.newRandomizedInstanceOf(AirplaneData.class).orElseThrow();
+        // upstream's persister assigns the code, which the randomizer leaves to it; the managed instance's range and
+        // speed are written at the next flush
+        final var airplane = EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
         airplane.setRange(range);
         airplane.setSpeed(speed);
-        em.persist(airplane);
         return airplane;
     }
 

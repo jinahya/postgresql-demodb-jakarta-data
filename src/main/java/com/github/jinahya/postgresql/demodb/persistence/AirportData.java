@@ -23,6 +23,10 @@ package com.github.jinahya.postgresql.demodb.persistence;
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedAirportData;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+
+import java.util.Optional;
+import java.util.TimeZone;
 
 /**
  * An entity which maps the {@value MappedAirportData#TABLE_NAME} table, extending
@@ -36,10 +40,25 @@ import jakarta.persistence.Table;
 public class AirportData
         extends MappedAirportData {
 
+    // ---------------------------------------------------------------------- STATIC_FACTORY_METHODS
+
+    /**
+     * Creates a new instance with the specified code.
+     *
+     * @param airportCode a value for the {@value MappedAirportData#ATTRIBUTE_NAME_AIRPORT_CODE}
+     *                    attribute.
+     * @return a new instance.
+     */
+    public static AirportData of(final String airportCode) {
+        return MappedAirportData.of(AirportData::new, airportCode);
+    }
+
+    // -------------------------------------------------------------------------------- CONSTRUCTORS
+
     /**
      * Creates a new instance.
      */
-    public AirportData() {
+    protected AirportData() {
         super();
     }
 
@@ -48,12 +67,31 @@ public class AirportData
      *
      * @param airportCode {@inheritDoc}
      * @implNote Widened to {@code public}: the identifier is assigned, not generated, so
-     *         whoever creates an instance sets it.
+     * whoever creates an instance sets it.
      */
     @Override
     public void setAirportCode(final String airportCode) {
         super.setAirportCode(airportCode);
     }
 
-    // -----------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------
+
+    // ---------------------------------------------------------------------------------------------
+    @Transient
+    @Override
+    public TimeZone getTimezoneAsTimeZone() {
+        return Optional.ofNullable(getTimezone())
+                .map(TimeZone::getTimeZone)
+                .orElse(null);
+    }
+
+    @Transient
+    @Override
+    public void setTimezoneFromTimeZone(final TimeZone timezone) {
+        setTimezone(
+                Optional.ofNullable(timezone)
+                        .map(TimeZone::toZoneId)
+                        .orElse(null)
+        );
+    }
 }

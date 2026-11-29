@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
@@ -23,11 +24,11 @@ import static org.assertj.core.api.Assertions.tuple;
 class FlightRepository_IT
         extends _Repository_IT<FlightRepository, Flight, Integer> {
 
-    private static final OffsetDateTime OCTOBER =
-            OffsetDateTime.of(2025, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final Instant OCTOBER =
+            OffsetDateTime.of(2025, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC).toInstant();
 
-    private static final OffsetDateTime NOVEMBER =
-            OffsetDateTime.of(2025, 11, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final Instant NOVEMBER =
+            OffsetDateTime.of(2025, 11, 1, 0, 0, 0, 0, ZoneOffset.UTC).toInstant();
 
     FlightRepository_IT() {
         super(FlightRepository.class, Flight.class, Integer.class);

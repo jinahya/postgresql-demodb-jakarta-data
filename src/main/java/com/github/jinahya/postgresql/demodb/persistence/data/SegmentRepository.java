@@ -2,6 +2,7 @@ package com.github.jinahya.postgresql.demodb.persistence.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.Segment;
 import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSegment;
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSegment_;
 import jakarta.data.page.Page;
 import jakarta.data.page.PageRequest;
@@ -12,6 +13,7 @@ import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -37,7 +39,7 @@ public interface SegmentRepository
      * @param average        the average price, as the provider computes it, unrounded.
      * @param dearest        the highest price.
      */
-    record FareConditionsPrices(String fareConditions, BigDecimal cheapest, Double average,
+    record FareConditionsPrices(MappedSeat.FareConditions fareConditions, BigDecimal cheapest, Double average,
                                 BigDecimal dearest) {
 
     }
@@ -50,8 +52,8 @@ public interface SegmentRepository
      * @return a list of the segments of the ticket, by flight id.
      */
     @Find
-    @OrderBy(MappedSegment_.FLIGHT_ID)
-    List<Segment> listByTicketNo(@By(MappedSegment_.TICKET_NO) String ticketNo);
+    @OrderBy(MappedSegment.ATTRIBUTE_PATH_ID_FLIGHT_ID)
+    List<Segment> listByTicketNo(@By(MappedSegment.ATTRIBUTE_PATH_ID_TICKET_NO) String ticketNo);
 
     /**
      * Selects, for each fare conditions, the cheapest, the average and the dearest price

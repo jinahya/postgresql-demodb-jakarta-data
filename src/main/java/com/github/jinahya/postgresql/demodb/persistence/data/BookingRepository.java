@@ -8,8 +8,8 @@ import jakarta.data.repository.Param;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
 
+import java.time.Instant;
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -53,8 +53,8 @@ public interface BookingRepository
             where bookDate >= :from
               and bookDate < :to
             order by bookDate""")
-    List<Booking> listByBookDateBetween(@Param("from") OffsetDateTime from,
-                                        @Param("to") OffsetDateTime to);
+    List<Booking> listByBookDateBetween(@Param("from") Instant from,
+                                        @Param("to") Instant to);
 
     /**
      * Selects how many bookings were made in each month, and how much they amount to

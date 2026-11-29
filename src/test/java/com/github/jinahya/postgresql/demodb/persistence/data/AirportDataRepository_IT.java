@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import java.time.ZoneId;
 import com.github.jinahya.postgresql.demodb.persistence.AirportData;
 import jakarta.data.page.PageRequest;
 import org.jboss.weld.junit5.auto.AddBeanClasses;
@@ -32,7 +33,7 @@ class AirportDataRepository_IT
 
         @Test
         void __returnsTheSixtyFiveAirportsOfMoscowTime() {
-            final var list = getRepositoryInstance().listByTimezone("Europe/Moscow");
+            final var list = getRepositoryInstance().listByTimezone(ZoneId.of("Europe/Moscow"));
             assertThat(list).hasSize(65)
                     .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo("Europe/Moscow"));
             assertThat(list).extracting(AirportData::getAirportCode)
@@ -42,7 +43,7 @@ class AirportDataRepository_IT
 
         @Test
         void __orderedByAirportCode() {
-            assertThat(getRepositoryInstance().listByTimezone("Europe/Moscow"))
+            assertThat(getRepositoryInstance().listByTimezone(ZoneId.of("Europe/Moscow")))
                     .extracting(AirportData::getAirportCode).isSorted();
         }
 
@@ -62,7 +63,7 @@ class AirportDataRepository_IT
             final var page =
                     getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
             assertThat(page.content())
-                    .extracting(AirportDataRepository.TimezoneAirportCount::timezone,
+                    .extracting(c -> c.timezone().getId(),
                                 AirportDataRepository.TimezoneAirportCount::airports)
                     .containsExactly(
                             tuple("America/New_York", 366L),
@@ -86,7 +87,7 @@ class AirportDataRepository_IT
             final var second =
                     getRepositoryInstance().selectAirportCountsByTimezone(first.nextPageRequest());
             assertThat(second.content()).extracting(
-                            AirportDataRepository.TimezoneAirportCount::timezone)
+                            c -> c.timezone().getId())
                     .containsExactly("Europe/Paris", "America/Toronto", "America/Denver",
                                      "Asia/Kolkata",
                                      "Europe/London");

@@ -1,7 +1,7 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
 import com.github.jinahya.postgresql.demodb.persistence.BoardingPass;
-import com.github.jinahya.postgresql.demodb.persistence.BoardingPassId;
+import com.github.jinahya.postgresql.demodb.persistence.SegmentId;
 import jakarta.data.page.PageRequest;
 import org.jboss.weld.junit5.auto.AddBeanClasses;
 import org.junit.jupiter.api.DisplayName;
@@ -19,10 +19,10 @@ import static org.assertj.core.api.Assertions.tuple;
  */
 @AddBeanClasses(BoardingPassRepository_.class)
 class BoardingPassRepository_IT
-        extends _Repository_IT<BoardingPassRepository, BoardingPass, BoardingPassId> {
+        extends _Repository_IT<BoardingPassRepository, BoardingPass, SegmentId> {
 
     BoardingPassRepository_IT() {
-        super(BoardingPassRepository.class, BoardingPass.class, BoardingPassId.class);
+        super(BoardingPassRepository.class, BoardingPass.class, SegmentId.class);
     }
 
     // -----------------------------------------------------------------------------------------------------------------

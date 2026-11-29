@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.Seat;
 import com.github.jinahya.postgresql.demodb.persistence.SeatId;
 import jakarta.data.page.PageRequest;
@@ -35,10 +36,10 @@ class SeatRepository_IT
         @Test
         void __returnsTheTwentyEightBusinessSeatsOfTheA320neo() {
             final var list =
-                    getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", "Business");
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", MappedSeat.FareConditions.BUSINESS);
             assertThat(list).hasSize(28).allSatisfy(s -> {
                 assertThat(s.getAirplaneCode()).isEqualTo("32N");
-                assertThat(s.getFareConditions()).isEqualTo("Business");
+                assertThat(s.getFareConditions()).isEqualTo(MappedSeat.FareConditions.BUSINESS);
             });
             assertThat(list).extracting(Seat::getSeatNo)
                     .startsWith("1A", "1C", "1D", "1F", "2A", "2C", "2D", "2F", "3A", "3C");
@@ -47,7 +48,7 @@ class SeatRepository_IT
         @Test
         void __orderedBySeatNo() {
             assertThat(
-                    getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", "Business"))
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", MappedSeat.FareConditions.BUSINESS))
                     .extracting(Seat::getSeatNo).isSorted();
         }
 
@@ -55,7 +56,7 @@ class SeatRepository_IT
         void __nullArguments_npe() {
             final var repository = getRepositoryInstance();
             assertThatThrownBy(
-                    () -> repository.listByAirplaneCodeAndFareConditions(null, "Business"))
+                    () -> repository.listByAirplaneCodeAndFareConditions(null, MappedSeat.FareConditions.BUSINESS))
                     .isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> repository.listByAirplaneCodeAndFareConditions("32N", null))
                     .isInstanceOf(NullPointerException.class);

@@ -1,5 +1,6 @@
 package com.github.jinahya.postgresql.demodb.persistence.data;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import com.github.jinahya.postgresql.demodb.persistence.AirplaneData;
 import com.github.jinahya.postgresql.demodb.persistence.Seat;
 import com.github.jinahya.postgresql.demodb.persistence.SeatId;
@@ -33,7 +34,7 @@ class SeatRepository_Test
 
     private Seat persistSeat(final EntityManager em, final AirplaneData airplane,
                              final String seatNo,
-                             final String fareConditions) {
+                             final MappedSeat.FareConditions fareConditions) {
         final var seat = Seat.of(airplane, seatNo);
         seat.setFareConditions(fareConditions);
         em.persist(seat);
@@ -54,14 +55,14 @@ class SeatRepository_Test
                         EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
                 final var other =
                         EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
-                persistSeat(em, airplane, "1A", "Business");
-                persistSeat(em, airplane, "1C", "Business");
-                persistSeat(em, airplane, "10A", "Economy");
-                persistSeat(em, other, "1A", "Business");
+                persistSeat(em, airplane, "1A", MappedSeat.FareConditions.BUSINESS);
+                persistSeat(em, airplane, "1C", MappedSeat.FareConditions.BUSINESS);
+                persistSeat(em, airplane, "10A", MappedSeat.FareConditions.ECONOMY);
+                persistSeat(em, other, "1A", MappedSeat.FareConditions.BUSINESS);
                 return airplane.getAirplaneCode();
             });
             final var list =
-                    getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, "Business");
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, MappedSeat.FareConditions.BUSINESS);
             assertThat(list).extracting(Seat::getAirplaneCode, Seat::getSeatNo)
                     .containsExactlyInAnyOrder(tuple(code, "1A"), tuple(code, "1C"));
         }
@@ -71,27 +72,27 @@ class SeatRepository_Test
             final var code = entityManagerFactory.callInTransaction(em -> {
                 final var airplane =
                         EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
-                persistSeat(em, airplane, "2A", "Business");
-                persistSeat(em, airplane, "1C", "Business");
-                persistSeat(em, airplane, "1A", "Business");
+                persistSeat(em, airplane, "2A", MappedSeat.FareConditions.BUSINESS);
+                persistSeat(em, airplane, "1C", MappedSeat.FareConditions.BUSINESS);
+                persistSeat(em, airplane, "1A", MappedSeat.FareConditions.BUSINESS);
                 return airplane.getAirplaneCode();
             });
             final var list =
-                    getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, "Business");
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, MappedSeat.FareConditions.BUSINESS);
             assertThat(list).extracting(Seat::getSeatNo).containsExactly("1A", "1C", "2A");
         }
 
         @Test
         void __emptyWhenNoneMatches() {
             assertThat(getRepositoryInstance().listByAirplaneCodeAndFareConditions("32n",
-                                                                                   "Business")).isEmpty();
+                                                                                   MappedSeat.FareConditions.BUSINESS)).isEmpty();
         }
 
         @Test
         void __nullArguments_npe() {
             final var repository = getRepositoryInstance();
             assertThatThrownBy(
-                    () -> repository.listByAirplaneCodeAndFareConditions(null, "Business"))
+                    () -> repository.listByAirplaneCodeAndFareConditions(null, MappedSeat.FareConditions.BUSINESS))
                     .isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> repository.listByAirplaneCodeAndFareConditions("32n", null))
                     .isInstanceOf(NullPointerException.class);
@@ -109,10 +110,10 @@ class SeatRepository_Test
                         EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
                 final var empty =
                         EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
-                persistSeat(em, seated, "10A", "Economy");
-                persistSeat(em, seated, "10B", "Economy");
-                persistSeat(em, seated, "5A", "Comfort");
-                persistSeat(em, seated, "1A", "Business");
+                persistSeat(em, seated, "10A", MappedSeat.FareConditions.ECONOMY);
+                persistSeat(em, seated, "10B", MappedSeat.FareConditions.ECONOMY);
+                persistSeat(em, seated, "5A", MappedSeat.FareConditions.COMFORT);
+                persistSeat(em, seated, "1A", MappedSeat.FareConditions.BUSINESS);
                 return new String[]{seated.getAirplaneCode(), empty.getAirplaneCode()};
             });
         }

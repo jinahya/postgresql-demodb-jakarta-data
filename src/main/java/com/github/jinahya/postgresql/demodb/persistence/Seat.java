@@ -21,9 +21,9 @@ package com.github.jinahya.postgresql.demodb.persistence;
  */
 
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
+import jakarta.persistence.CheckConstraint;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -32,15 +32,18 @@ import jakarta.persistence.Table;
  * An entity which maps the {@value MappedSeat#TABLE_NAME} table, extending {@link MappedSeat} with
  * what is an application's to decide: its associations, their fetch types and their cascades.
  * <p>
- * The identifier is the inherited pair of {@code @Id} attributes, named by {@link SeatId} through
- * {@link IdClass
+ * The identifier is {@link SeatId}.
  *
  * @author Jin Kwon &lt;onacit_at_gmail.com&gt;
- * @IdClass}.
  */
-@IdClass(SeatId.class)
 @Entity
-@Table(name = MappedSeat.TABLE_NAME)
+@Table(name = MappedSeat.TABLE_NAME,
+        check = {
+                @CheckConstraint(
+                        name = "seat_fare_conditions_check",
+                        constraint = "fare_conditions IN ('Economy', 'Comfort', 'Business')")
+        }
+)
 public class Seat
         extends MappedSeat {
 
@@ -54,23 +57,25 @@ public class Seat
      */
     public static Seat of(final AirplaneData airplaneData, final String seatNo) {
         final var instance = new Seat();
-        instance.setAirplaneCode(airplaneData.getAirplaneCode());
-        instance.setSeatNo(seatNo);
         instance.airplaneData = airplaneData;
+        instance.setId(SeatId.of(airplaneData.getAirplaneCode(), seatNo));
         return instance;
     }
+
+    // ---------------------------------------------------------------------------------------------
 
     /**
      * Creates a new instance.
      */
-    public Seat() {
+    protected Seat() {
         super();
     }
 
+    // ---------------------------------------------------------------------------------------------
+
     /**
      * Returns the airplane this seat is in, over the {@value MappedSeat#COLUMN_NAME_AIRPLANE_CODE}
-     * column, which is part of the identifier and so already writable through
-     * {@link #setAirplaneCode(String)}; the association is read-only.
+     * column, which is part of the identifier and so written by it; the association is read-only.
      *
      * @return the airplaneData.
      */
@@ -78,9 +83,9 @@ public class Seat
         return airplaneData;
     }
 
-    // -----------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = COLUMN_NAME_AIRPLANE_CODE, nullable = false, insertable = false,
-                updatable = false)
+            updatable = false)
     private AirplaneData airplaneData;
 }

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -33,13 +34,13 @@ class BookingRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private static OffsetDateTime utc(final int year, final int month, final int day,
+    private static Instant utc(final int year, final int month, final int day,
                                       final int hour,
                                       final int minute, final int second) {
-        return OffsetDateTime.of(year, month, day, hour, minute, second, 0, ZoneOffset.UTC);
+        return OffsetDateTime.of(year, month, day, hour, minute, second, 0, ZoneOffset.UTC).toInstant();
     }
 
-    private Booking persistBooking(final EntityManager em, final OffsetDateTime bookDate,
+    private Booking persistBooking(final EntityManager em, final Instant bookDate,
                                    final String amount) {
         final var booking =
                 ObjectRandomizerUtils.newRandomizedInstanceOf(Booking.class).orElseThrow();
@@ -55,9 +56,9 @@ class BookingRepository_Test
     @Nested
     class ListByBookDateBetweenTest {
 
-        private static final OffsetDateTime FROM = utc(2031, 9, 1, 0, 0, 0);
+        private static final Instant FROM = utc(2031, 9, 1, 0, 0, 0);
 
-        private static final OffsetDateTime TO = utc(2031, 9, 1, 0, 1, 0);
+        private static final Instant TO = utc(2031, 9, 1, 0, 1, 0);
 
         // two within the minute, out of order, one at its end, one before it
         private String[] persist() {

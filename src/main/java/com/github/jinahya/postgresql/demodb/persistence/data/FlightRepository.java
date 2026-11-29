@@ -8,7 +8,7 @@ import jakarta.data.repository.Param;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -54,8 +54,8 @@ public interface FlightRepository
               and scheduledDeparture < :to
             order by scheduledDeparture""")
     List<Flight> listByRouteNoAndScheduledDepartureBetween(@Param("routeNo") String routeNo,
-                                                           @Param("from") OffsetDateTime from,
-                                                           @Param("to") OffsetDateTime to);
+                                                           @Param("from") Instant from,
+                                                           @Param("to") Instant to);
 
     /**
      * Selects how many flights were scheduled to depart in each month ({@code DEMODB_FLIGHTS_I_01},

@@ -15,8 +15,8 @@ background is Java EE 5/6, so plain DAO-style explanations and container-free co
   find nothing returns `Optional`).
 - Entities: `com.github.jinahya.postgresql.demodb.persistence`, one package up, **in this project's `src/main`**,
   one per table and view (`Airplane`, `AirplaneData`, `Airport`, `AirportData`, `BoardingPass`, `Booking`, `Flight`,
-  `Route`, `Seat`, `Segment`, `Ticket`, `Timetable`, with the id classes `BoardingPassId`, `RouteId`, `SeatId`,
-  `SegmentId`). Each extends a mapped superclass of the upstream artifact
+  `Route`, `Seat`, `Segment`, `Ticket`, `Timetable`; their embedded ids, `RouteId`, `SeatId` and `SegmentId`, which
+  `BoardingPass` shares with `Segment`, are upstream's). Each extends a mapped superclass of the upstream artifact
   `io.github.jinahya:postgres-demonstration-persistence` (`MappedFlight`, ...), and their static metamodel
   (`Flight_`, extending upstream's `MappedFlight_`) is generated here. The three views are entities too, so they
   have repositories like the tables.
@@ -47,8 +47,9 @@ background is Java EE 5/6, so plain DAO-style explanations and container-free co
 ## Upstream, and the entities
 
 The upstream checkout `../../projects/postgresql-demodb-persistence` publishes, at `0.0.1-SNAPSHOT`, a jar of **mapped
-superclasses, their generated static metamodel (`MappedFlight_`, ...) and two converters**
-(`IntegerListArrayConverter` for `integer[]`, `IntervalConverter` for `interval`), and a second jar of the same
+superclasses, their generated static metamodel (`MappedFlight_`, ...), the embedded ids (`RouteId`, `SeatId`,
+`SegmentId`) and the converters** (`PointAttributeConverter` for `point`, `RouteId.ValidityConverter` for
+`tstzrange`), and a second jar of the same
 artifact classified `test-companion` (`*_Randomizer` / `*_Persister` classes, and the `__Random_TestUtils` helper
 they draw their values from). Both exist **only in the local `~/.m2`**: after any change upstream, run
 `./mvnw -DskipTests install` there before building here. Its `persistence.xml` is test-only, so this project supplies
@@ -63,15 +64,20 @@ its own.
 - Do not copy upstream's randomizers or persisters into `src/test`; the `test-companion` jar is on the test
   classpath. Podam and `jinahya-persistence-test-utils` are declared here because that jar brings no dependencies.
 - The version properties in `pom.xml` (`version.jinahya-persistence`, `version.uk.co.jemos.podam`, Hibernate ORM
-  `7.4.12.Final`, H2, `postgresql`, Hibernate Validator ...) deliberately mirror upstream's, so what compiles here
+  `7.4.17.Final` from the parent, H2, `postgresql`, Hibernate Validator ...) deliberately mirror upstream's, so what compiles here
   against the test-companion jar is what that jar was compiled against, and the generated code runs on the ORM that
   generated upstream's metamodel. Change them in step with upstream, not independently.
 - **The exotic columns.** `routes.days_of_week` (`integer[]`) is a `List<Integer>` and `routes.duration`
-  (`interval`) a `Duration`, through upstream's converters; `tstzrange`, `point` and `jsonb` columns are `String`s
-  holding the server's text. A query filters or orders by them as text; what needs the server's operators (`@>`,
-  `->>`, `lower(validity)`) is native SQL, and such an exercise is native-only. Writing any of the five needs
-  `stringtype=unspecified` on the JDBC URL, which the `demonstration-it` unit has.
-- **Time zones.** `timestamptz` columns are `OffsetDateTime`s, normalized to UTC on the way in. The JDBC session's
+  (`interval`) a `Duration`, through Hibernate's `@JdbcTypeCode`; `routes.validity` (`tstzrange`) is a part of
+  `RouteId`, a pair of `Instant`s, through `RouteId.ValidityConverter`; `point` columns are `List<Double>`s
+  (`PointAttributeConverter`); `jsonb` columns are JSON-P `JsonObject`s (`JsonpAttributeConverter.OfString.OfJsonObject`
+  of `jinahya-persistence-more`, so `jakarta.json-api` is `provided` and Parsson is on the test classpath);
+  `airports_data.timezone` is a `ZoneId` (`ZoneIdStringAttributeConverter`); `fare_conditions` is the enum
+  `MappedSeat.FareConditions`. What needs the server's operators (`@>`, `->>`, `lower(validity)`) is native SQL, and
+  such an exercise is native-only. `Flight`'s route is an association by a `@JoinFormula` using `@>`, which H2 does
+  not parse, so a unit test that loads a `Flight` by a query is skipped on H2. Writing the `tstzrange`, `point` and `jsonb`
+  columns needs `stringtype=unspecified` on the JDBC URL, which the `demonstration-it` unit has.
+- **Time zones.** `timestamptz` columns are `Instant`s. The JDBC session's
   time zone is UTC, as the container's own `psql` sessions have it, through `hibernate.connection.init_sql`
   (`SET TIME ZONE 'UTC'` in the `demonstration-it` unit), so `extract(month from f.scheduledDeparture)` gives the
   month upstream's exercises show. The driver sends the JVM's zone as the session's `TimeZone` startup parameter,
@@ -83,7 +89,10 @@ its own.
   nested record of the repository. The `SCHEMA` section is not answered.
 - Identifiers are assigned (`airplaneCode`, `airportCode`, `bookRef`, `ticketNo`, the composite ones), except
   `flights.flight_id`, which is `IDENTITY`. `Route` has no key of its own in the schema; its `@EmbeddedId` is
-  `RouteId` (`routeNo`, `validity`), and the inherited `routeNo`/`validity` attributes are read-only there.
+  `RouteId` (`routeNo`, `validity`), whose paths are `MappedRoute.ATTRIBUTE_PATH_ID_ROUTE_NO` (`id.routeNo`) and
+  `ATTRIBUTE_PATH_ID_VALIDITY` (`id.validity`). The entities keep their associations' setters package-private (an
+  association is set through a factory, `Route.of(...)`, `Ticket.of(...)`); a test sets them through
+  `__Entity_TestUtils`, in the entities' package under `src/test`.
 - Read `../../projects/postgresql-demodb-persistence/README.md` before touching anything about the mappings.
 
 ## Build
@@ -148,9 +157,10 @@ Three things are load-bearing:
 - The base does not `@Inject R`: an injection point typed by a type variable is a CDI definition error
   (WELD-001407), even when the subclass binds it. It injects `Instance<Object>` and selects `repositoryClass`.
 
-- `META-INF/persistence.xml`: units `demonstration-test` (H2 `MODE=PostgreSQL`, `create-drop`; the three views are
-  tables there, generated from their entities) and `demonstration-it` (PostgreSQL, `none`), mirroring upstream's; keep
-  the two files in step. Both list every entity and the two converters explicitly, since `exclude-unlisted-classes`
+- `META-INF/persistence.xml`: units `demonstration-test` (H2 `MODE=PostgreSQL`, `create-drop`, with a `tstzrange`
+  domain created by the URL's `INIT`; the three views are tables there, generated from their entities, so a test
+  inserts a view's row by native SQL after the rows it refers to) and `demonstration-it` (PostgreSQL, `none`), mirroring upstream's; keep
+  the two files in step. Both list every entity and the four converters explicitly, since `exclude-unlisted-classes`
   is on.
 - `logback-test.xml`: root DEBUG, Hibernate at WARN except `org.hibernate.SQL` (DEBUG) and `org.hibernate.orm.jdbc.bind`
   (TRACE) for statements and bind values.

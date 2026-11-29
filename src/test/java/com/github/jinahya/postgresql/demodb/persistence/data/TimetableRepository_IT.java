@@ -6,6 +6,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import java.time.temporal.ChronoUnit;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -25,8 +27,8 @@ class TimetableRepository_IT
     /**
      * The database's {@code bookings.now()}.
      */
-    private static final OffsetDateTime NOW =
-            OffsetDateTime.of(2025, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final Instant NOW =
+            OffsetDateTime.of(2025, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC).toInstant();
 
     TimetableRepository_IT() {
         super(TimetableRepository.class, Timetable.class, Integer.class);
@@ -44,7 +46,7 @@ class TimetableRepository_IT
         void __returnsTheFiveFlightsFromSheremetyevoInTheNextDay() {
             final var list =
                     getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                            "SVO", NOW, NOW.plusHours(24));
+                            "SVO", NOW, NOW.plus(24, ChronoUnit.HOURS));
             assertThat(list)
                     .extracting(Timetable::getFlightId, Timetable::getRouteNo,
                                 Timetable::getArrivalAirport,
@@ -66,14 +68,14 @@ class TimetableRepository_IT
         void __orderedByScheduledDeparture() {
             final var list =
                     getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                            "SVO", NOW, NOW.plusHours(24));
+                            "SVO", NOW, NOW.plus(24, ChronoUnit.HOURS));
             assertThat(list).extracting(Timetable::getScheduledDeparture).isSorted();
         }
 
         @Test
         void __nullArguments_matchNothing() {
             final var repository = getRepositoryInstance();
-            final var to = NOW.plusHours(24);
+            final var to = NOW.plus(24, ChronoUnit.HOURS);
             assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW,
                                                                                      to)).isEmpty();
             assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("SVO", null,

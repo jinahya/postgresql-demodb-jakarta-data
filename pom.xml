@@ -5,7 +5,7 @@
   <parent>
     <groupId>io.github.jinahya</groupId>
     <artifactId>jakarta-persistence-applied-book-projects-data</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.6.12-SNAPSHOT</version>
   </parent>
 
   <!--
@@ -16,7 +16,7 @@
     -->
   <groupId>com.github.jinahya</groupId>
   <artifactId>postgresql-demodb-jakarta-data</artifactId>
-  <version>0.0.1-SNAPSHOT</version>
+  <version>0.6.12-SNAPSHOT</version>
   <packaging>jar</packaging>
 
   <name>${project.artifactId}</name>
@@ -61,7 +61,7 @@
     <maven.compiler.testRelease>${maven.compiler.testSource}</maven.compiler.testRelease>
 
     <!-- Local SNAPSHOT only: `./mvnw -DskipTests install` the sibling checkout to pick up a change there. -->
-    <version.postgres-demonstration-persistence>0.0.1-SNAPSHOT</version.postgres-demonstration-persistence>
+    <version.postgres-demonstration-persistence>0.6.12-SNAPSHOT</version.postgres-demonstration-persistence>
 
     <!--
       The versions below are the ones upstream's pom names (version.* properties of the same name), so that what
@@ -144,6 +144,16 @@
         <groupId>org.glassfish.expressly</groupId>
         <artifactId>expressly</artifactId>
         <version>${version.org.glassfish.expressly}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.parsson</groupId>
+        <artifactId>parsson</artifactId>
+        <version>${version.org.eclipse.parsson}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.yasson</groupId>
+        <artifactId>yasson</artifactId>
+        <version>${version.org.eclipse.yasson}</version>
       </dependency>
       <dependency>
         <groupId>org.jboss.weld</groupId>
@@ -293,6 +303,26 @@
     <dependency>
       <groupId>org.glassfish.expressly</groupId>
       <artifactId>expressly</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency><!-- upstream's JsonObject attributes; provided, as upstream has them -->
+      <groupId>jakarta.json</groupId>
+      <artifactId>jakarta.json-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.json.bind</groupId>
+      <artifactId>jakarta.json.bind-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.parsson</groupId>
+      <artifactId>parsson</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.yasson</groupId>
+      <artifactId>yasson</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>

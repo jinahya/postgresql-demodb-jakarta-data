@@ -8,6 +8,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedSeat;
 import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,7 +40,7 @@ class SegmentRepository_IT
             final var list = getRepositoryInstance().listByTicketNo("0005432000000");
             assertThat(list).extracting(Segment::getTicketNo, Segment::getFlightId,
                                         Segment::getFareConditions)
-                    .containsExactly(tuple("0005432000000", 108, "Economy"));
+                    .containsExactly(tuple("0005432000000", 108, MappedSeat.FareConditions.ECONOMY));
             assertThat(list.getFirst().getPrice()).isEqualByComparingTo(new BigDecimal("3250.00"));
         }
 
@@ -62,9 +63,9 @@ class SegmentRepository_IT
                     .extracting(SegmentRepository.FareConditionsPrices::fareConditions,
                                 p -> p.cheapest().stripTrailingZeros().toPlainString(),
                                 p -> p.dearest().stripTrailingZeros().toPlainString())
-                    .containsExactly(tuple("Business", "3500", "119500"),
-                                     tuple("Comfort", "2275", "65325"),
-                                     tuple("Economy", "1750", "59750"));
+                    .containsExactly(tuple(MappedSeat.FareConditions.BUSINESS, "3500", "119500"),
+                                     tuple(MappedSeat.FareConditions.COMFORT, "2275", "65325"),
+                                     tuple(MappedSeat.FareConditions.ECONOMY, "1750", "59750"));
             assertThat(page.content().get(0).average()).isCloseTo(11826.86, within(0.01));
             assertThat(page.content().get(1).average()).isCloseTo(6422.43, within(0.01));
             assertThat(page.content().get(2).average()).isCloseTo(5492.63, within(0.01));
@@ -80,7 +81,7 @@ class SegmentRepository_IT
                     getRepositoryInstance().selectPricesByFareConditions(first.nextPageRequest());
             assertThat(second.content()).extracting(
                             SegmentRepository.FareConditionsPrices::fareConditions)
-                    .containsExactly("Economy");
+                    .containsExactly(MappedSeat.FareConditions.ECONOMY);
         }
 
         @Test
