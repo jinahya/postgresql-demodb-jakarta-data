@@ -11,6 +11,7 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.util.List;
 
 /**
@@ -36,6 +37,7 @@ public interface BoardingPassRepository
      * @param boarded the number of boarding passes for the seat number.
      */
     record SeatBoardedCount(String seatNo, long boarded) {
+
     }
 
     /**

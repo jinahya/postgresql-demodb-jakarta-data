@@ -31,7 +31,8 @@ class SeatRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private Seat persistSeat(final EntityManager em, final AirplaneData airplane, final String seatNo,
+    private Seat persistSeat(final EntityManager em, final AirplaneData airplane,
+                             final String seatNo,
                              final String fareConditions) {
         final var seat = Seat.of(airplane, seatNo);
         seat.setFareConditions(fareConditions);
@@ -41,22 +42,26 @@ class SeatRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    @DisplayName("DEMODB_SEATS_B_01: listByAirplaneCodeAndFareConditions(airplaneCode, fareConditions)")
+    @DisplayName(
+            "DEMODB_SEATS_B_01: listByAirplaneCodeAndFareConditions(airplaneCode, fareConditions)")
     @Nested
     class ListByAirplaneCodeAndFareConditionsTest {
 
         @Test
         void __returnsSeatsOfTheAirplaneAndTheFareConditions() {
             final var code = entityManagerFactory.callInTransaction(em -> {
-                final var airplane = EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
-                final var other = EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
+                final var airplane =
+                        EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
+                final var other =
+                        EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
                 persistSeat(em, airplane, "1A", "Business");
                 persistSeat(em, airplane, "1C", "Business");
                 persistSeat(em, airplane, "10A", "Economy");
                 persistSeat(em, other, "1A", "Business");
                 return airplane.getAirplaneCode();
             });
-            final var list = getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, "Business");
+            final var list =
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, "Business");
             assertThat(list).extracting(Seat::getAirplaneCode, Seat::getSeatNo)
                     .containsExactlyInAnyOrder(tuple(code, "1A"), tuple(code, "1C"));
         }
@@ -64,25 +69,29 @@ class SeatRepository_Test
         @Test
         void __orderedBySeatNo() {
             final var code = entityManagerFactory.callInTransaction(em -> {
-                final var airplane = EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
+                final var airplane =
+                        EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
                 persistSeat(em, airplane, "2A", "Business");
                 persistSeat(em, airplane, "1C", "Business");
                 persistSeat(em, airplane, "1A", "Business");
                 return airplane.getAirplaneCode();
             });
-            final var list = getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, "Business");
+            final var list =
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions(code, "Business");
             assertThat(list).extracting(Seat::getSeatNo).containsExactly("1A", "1C", "2A");
         }
 
         @Test
         void __emptyWhenNoneMatches() {
-            assertThat(getRepositoryInstance().listByAirplaneCodeAndFareConditions("32n", "Business")).isEmpty();
+            assertThat(getRepositoryInstance().listByAirplaneCodeAndFareConditions("32n",
+                                                                                   "Business")).isEmpty();
         }
 
         @Test
         void __nullArguments_npe() {
             final var repository = getRepositoryInstance();
-            assertThatThrownBy(() -> repository.listByAirplaneCodeAndFareConditions(null, "Business"))
+            assertThatThrownBy(
+                    () -> repository.listByAirplaneCodeAndFareConditions(null, "Business"))
                     .isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> repository.listByAirplaneCodeAndFareConditions("32n", null))
                     .isInstanceOf(NullPointerException.class);
@@ -96,41 +105,50 @@ class SeatRepository_Test
         // one airplane with 2 Economy, 1 Comfort, 1 Business; one with no seat
         private String[] persist() {
             return entityManagerFactory.callInTransaction(em -> {
-                final var seated = EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
-                final var empty = EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
+                final var seated =
+                        EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
+                final var empty =
+                        EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class);
                 persistSeat(em, seated, "10A", "Economy");
                 persistSeat(em, seated, "10B", "Economy");
                 persistSeat(em, seated, "5A", "Comfort");
                 persistSeat(em, seated, "1A", "Business");
-                return new String[] {seated.getAirplaneCode(), empty.getAirplaneCode()};
+                return new String[]{seated.getAirplaneCode(), empty.getAirplaneCode()};
             });
         }
 
         @Test
         void __returnsAirplanesWithSeatCounts() {
             final var codes = persist();
-            final var page = getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(10));
+            final var page = getRepositoryInstance().selectSeatCountsByFareConditions(
+                    PageRequest.ofSize(10));
             assertThat(page.content())
-                    .extracting(c -> c.airplane().getAirplaneCode(), SeatRepository.AirplaneSeatCounts::economy,
-                                SeatRepository.AirplaneSeatCounts::comfort, SeatRepository.AirplaneSeatCounts::business,
+                    .extracting(c -> c.airplane().getAirplaneCode(),
+                                SeatRepository.AirplaneSeatCounts::economy,
+                                SeatRepository.AirplaneSeatCounts::comfort,
+                                SeatRepository.AirplaneSeatCounts::business,
                                 SeatRepository.AirplaneSeatCounts::seats)
-                    .containsExactlyInAnyOrder(tuple(codes[0], 2L, 1L, 1L, 4L), tuple(codes[1], 0L, 0L, 0L, 0L));
+                    .containsExactlyInAnyOrder(tuple(codes[0], 2L, 1L, 1L, 4L),
+                                               tuple(codes[1], 0L, 0L, 0L, 0L));
         }
 
         @Test
         void __orderedByAirplaneCode() {
             persist();
-            final var page = getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(10));
+            final var page = getRepositoryInstance().selectSeatCountsByFareConditions(
+                    PageRequest.ofSize(10));
             assertThat(page.content()).extracting(c -> c.airplane().getAirplaneCode()).isSorted();
         }
 
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(1));
+            final var first =
+                    getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(1));
             assertThat(first.content()).hasSize(1);
             assertThat(first.totalElements()).isEqualTo(2L);
-            final var second = getRepositoryInstance().selectSeatCountsByFareConditions(first.nextPageRequest());
+            final var second = getRepositoryInstance().selectSeatCountsByFareConditions(
+                    first.nextPageRequest());
             assertThat(second.content()).hasSize(1);
             assertThat(second.hasNext()).isFalse();
         }

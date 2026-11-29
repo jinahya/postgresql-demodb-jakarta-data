@@ -25,7 +25,8 @@ class TimetableRepository_IT
     /**
      * The database's {@code bookings.now()}.
      */
-    private static final OffsetDateTime NOW = OffsetDateTime.of(2025, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final OffsetDateTime NOW =
+            OffsetDateTime.of(2025, 12, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     TimetableRepository_IT() {
         super(TimetableRepository.class, Timetable.class, Integer.class);
@@ -33,29 +34,39 @@ class TimetableRepository_IT
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    @DisplayName("DEMODB_TIMETABLE_B_01: listByDepartureAirportAndScheduledDepartureBetween(departureAirport, from, to)")
+    @DisplayName(
+            "DEMODB_TIMETABLE_B_01: listByDepartureAirportAndScheduledDepartureBetween" +
+            "(departureAirport, from, to)")
     @Nested
     class ListByDepartureAirportAndScheduledDepartureBetweenTest {
 
         @Test
         void __returnsTheFiveFlightsFromSheremetyevoInTheNextDay() {
-            final var list = getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                    "SVO", NOW, NOW.plusHours(24));
+            final var list =
+                    getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
+                            "SVO", NOW, NOW.plusHours(24));
             assertThat(list)
-                    .extracting(Timetable::getFlightId, Timetable::getRouteNo, Timetable::getArrivalAirport,
+                    .extracting(Timetable::getFlightId, Timetable::getRouteNo,
+                                Timetable::getArrivalAirport,
                                 Timetable::getScheduledDepartureLocal, Timetable::getStatus)
                     .containsExactly(
-                            tuple(11120, "PG0012", "UFA", LocalDateTime.of(2025, 12, 1, 13, 55), "On Time"),
-                            tuple(11121, "PG0034", "SVX", LocalDateTime.of(2025, 12, 1, 14, 5), "On Time"),
-                            tuple(11132, "PG0177", "AER", LocalDateTime.of(2025, 12, 1, 15, 5), "On Time"),
-                            tuple(11211, "PG0018", "KZN", LocalDateTime.of(2025, 12, 2, 2, 5), "On Time"),
-                            tuple(11216, "PG0106", "LED", LocalDateTime.of(2025, 12, 2, 2, 40), "On Time"));
+                            tuple(11120, "PG0012", "UFA", LocalDateTime.of(2025, 12, 1, 13, 55),
+                                  "On Time"),
+                            tuple(11121, "PG0034", "SVX", LocalDateTime.of(2025, 12, 1, 14, 5),
+                                  "On Time"),
+                            tuple(11132, "PG0177", "AER", LocalDateTime.of(2025, 12, 1, 15, 5),
+                                  "On Time"),
+                            tuple(11211, "PG0018", "KZN", LocalDateTime.of(2025, 12, 2, 2, 5),
+                                  "On Time"),
+                            tuple(11216, "PG0106", "LED", LocalDateTime.of(2025, 12, 2, 2, 40),
+                                  "On Time"));
         }
 
         @Test
         void __orderedByScheduledDeparture() {
-            final var list = getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                    "SVO", NOW, NOW.plusHours(24));
+            final var list =
+                    getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
+                            "SVO", NOW, NOW.plusHours(24));
             assertThat(list).extracting(Timetable::getScheduledDeparture).isSorted();
         }
 
@@ -63,9 +74,12 @@ class TimetableRepository_IT
         void __nullArguments_matchNothing() {
             final var repository = getRepositoryInstance();
             final var to = NOW.plusHours(24);
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW, to)).isEmpty();
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("SVO", null, to)).isEmpty();
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("SVO", NOW, null)).isEmpty();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW,
+                                                                                     to)).isEmpty();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("SVO", null,
+                                                                                     to)).isEmpty();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("SVO", NOW,
+                                                                                     null)).isEmpty();
         }
     }
 

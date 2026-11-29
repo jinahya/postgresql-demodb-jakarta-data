@@ -23,9 +23,11 @@ import static org.assertj.core.api.Assertions.tuple;
 class FlightRepository_IT
         extends _Repository_IT<FlightRepository, Flight, Integer> {
 
-    private static final OffsetDateTime OCTOBER = OffsetDateTime.of(2025, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final OffsetDateTime OCTOBER =
+            OffsetDateTime.of(2025, 10, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
-    private static final OffsetDateTime NOVEMBER = OffsetDateTime.of(2025, 11, 1, 0, 0, 0, 0, ZoneOffset.UTC);
+    private static final OffsetDateTime NOVEMBER =
+            OffsetDateTime.of(2025, 11, 1, 0, 0, 0, 0, ZoneOffset.UTC);
 
     FlightRepository_IT() {
         super(FlightRepository.class, Flight.class, Integer.class);
@@ -33,7 +35,8 @@ class FlightRepository_IT
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    @DisplayName("DEMODB_FLIGHTS_B_01: listByRouteNoAndScheduledDepartureBetween(routeNo, from, to)")
+    @DisplayName(
+            "DEMODB_FLIGHTS_B_01: listByRouteNoAndScheduledDepartureBetween(routeNo, from, to)")
     @Nested
     class ListByRouteNoAndScheduledDepartureBetweenTest {
 
@@ -59,9 +62,12 @@ class FlightRepository_IT
         @Test
         void __nullArguments_matchNothing() {
             final var repository = getRepositoryInstance();
-            assertThat(repository.listByRouteNoAndScheduledDepartureBetween(null, OCTOBER, NOVEMBER)).isEmpty();
-            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", null, NOVEMBER)).isEmpty();
-            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", OCTOBER, null)).isEmpty();
+            assertThat(repository.listByRouteNoAndScheduledDepartureBetween(null, OCTOBER,
+                                                                            NOVEMBER)).isEmpty();
+            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", null,
+                                                                            NOVEMBER)).isEmpty();
+            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", OCTOBER,
+                                                                            null)).isEmpty();
         }
     }
 
@@ -71,21 +77,27 @@ class FlightRepository_IT
 
         @Test
         void __returnsTheFourMonths() {
-            final var page = getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(10));
             assertThat(page.content())
-                    .extracting(FlightRepository.MonthFlightCount::year, FlightRepository.MonthFlightCount::month,
+                    .extracting(FlightRepository.MonthFlightCount::year,
+                                FlightRepository.MonthFlightCount::month,
                                 FlightRepository.MonthFlightCount::flights)
-                    .containsExactly(tuple(2025, 10, 5580L), tuple(2025, 11, 5467L), tuple(2025, 12, 5539L),
+                    .containsExactly(tuple(2025, 10, 5580L), tuple(2025, 11, 5467L),
+                                     tuple(2025, 12, 5539L),
                                      tuple(2026, 1, 5172L));
         }
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(3));
+            final var first =
+                    getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(3));
             assertThat(first.content()).hasSize(3);
             assertThat(first.totalElements()).isEqualTo(4L);
-            final var second = getRepositoryInstance().selectFlightCountsByMonth(first.nextPageRequest());
-            assertThat(second.content()).extracting(FlightRepository.MonthFlightCount::flights).containsExactly(5172L);
+            final var second =
+                    getRepositoryInstance().selectFlightCountsByMonth(first.nextPageRequest());
+            assertThat(second.content()).extracting(FlightRepository.MonthFlightCount::flights)
+                    .containsExactly(5172L);
         }
 
         @Test

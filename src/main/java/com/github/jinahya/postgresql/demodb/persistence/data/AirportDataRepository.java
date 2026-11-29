@@ -10,6 +10,7 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.util.List;
 
 /**
@@ -35,11 +36,13 @@ public interface AirportDataRepository
      * @param airports the number of airports in the time zone.
      */
     record TimezoneAirportCount(String timezone, long airports) {
+
     }
 
     /**
      * Lists the airports in the specified time zone ({@code DEMODB_AIRPORTS_DATA_B_01}, which asks
-     * for {@code Europe/Moscow} and orders by {@link MappedAirportData_#AIRPORT_CODE airportCode}).
+     * for {@code Europe/Moscow} and orders by
+     * {@link MappedAirportData_#AIRPORT_CODE airportCode}).
      *
      * @param timezone the time zone to match.
      * @return a list of the airports in {@code timezone}, by code.
@@ -49,9 +52,9 @@ public interface AirportDataRepository
     List<AirportData> listByTimezone(@By(MappedAirportData_.TIMEZONE) String timezone);
 
     /**
-     * Selects the time zones with how many airports each has
-     * ({@code DEMODB_AIRPORTS_DATA_I_02}, which orders by {@code airports} descending, then by
-     * {@code timezone}; the exercise's {@code LIMIT 10} is the first page of ten).
+     * Selects the time zones with how many airports each has ({@code DEMODB_AIRPORTS_DATA_I_02},
+     * which orders by {@code airports} descending, then by {@code timezone}; the exercise's
+     * {@code LIMIT 10} is the first page of ten).
      *
      * @param pageRequest the page to return.
      * @return a page of the time zones with their numbers of airports, the most first.

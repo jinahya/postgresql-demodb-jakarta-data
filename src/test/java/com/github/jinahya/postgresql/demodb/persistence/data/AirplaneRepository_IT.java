@@ -33,7 +33,8 @@ class AirplaneRepository_IT
         @Test
         void __returnsTheTenAirplanes() {
             final var list = getRepositoryInstance().listAll();
-            assertThat(list).extracting(Airplane::getAirplaneCode, Airplane::getModel, Airplane::getRange)
+            assertThat(list).extracting(Airplane::getAirplaneCode, Airplane::getModel,
+                                        Airplane::getRange)
                     .containsExactly(
                             tuple("32N", "Airbus A320neo", 6500),
                             tuple("339", "Airbus A330-900neo", 13300),
@@ -54,20 +55,24 @@ class AirplaneRepository_IT
 
         @Test
         void __returnsTheFourMakers() {
-            final var page = getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(AirplaneRepository.MakerAirplaneCount::maker,
                                 AirplaneRepository.MakerAirplaneCount::airplanes)
-                    .containsExactly(tuple("Airbus", 4L), tuple("Boeing", 4L), tuple("Bombardier", 1L),
+                    .containsExactly(tuple("Airbus", 4L), tuple("Boeing", 4L),
+                                     tuple("Bombardier", 1L),
                                      tuple("Embraer", 1L));
         }
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(3));
+            final var first =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(3));
             assertThat(first.content()).hasSize(3);
             assertThat(first.totalElements()).isEqualTo(4L);
-            final var second = getRepositoryInstance().selectAirplaneCountsByMaker(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(first.nextPageRequest());
             assertThat(second.content()).extracting(AirplaneRepository.MakerAirplaneCount::maker)
                     .containsExactly("Embraer");
         }

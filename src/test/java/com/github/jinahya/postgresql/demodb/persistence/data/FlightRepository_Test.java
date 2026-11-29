@@ -32,12 +32,15 @@ class FlightRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private static OffsetDateTime utc(final int year, final int month, final int day, final int hour) {
+    private static OffsetDateTime utc(final int year, final int month, final int day,
+                                      final int hour) {
         return OffsetDateTime.of(year, month, day, hour, 0, 0, 0, ZoneOffset.UTC);
     }
 
-    private Flight persistFlight(final EntityManager em, final String routeNo, final OffsetDateTime departure) {
-        final var flight = ObjectRandomizerUtils.newRandomizedInstanceOf(Flight.class).orElseThrow();
+    private Flight persistFlight(final EntityManager em, final String routeNo,
+                                 final OffsetDateTime departure) {
+        final var flight =
+                ObjectRandomizerUtils.newRandomizedInstanceOf(Flight.class).orElseThrow();
         flight.setRouteNo(routeNo);
         flight.setScheduledDeparture(departure);
         flight.setScheduledArrival(departure.plusHours(2));
@@ -47,13 +50,14 @@ class FlightRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    @DisplayName("DEMODB_FLIGHTS_B_01: listByRouteNoAndScheduledDepartureBetween(routeNo, from, to)")
+    @DisplayName(
+            "DEMODB_FLIGHTS_B_01: listByRouteNoAndScheduledDepartureBetween(routeNo, from, to)")
     @Nested
     class ListByRouteNoAndScheduledDepartureBetweenTest {
 
         // two of PG0001 in October, one of it in November, one of PG0002 in October
         private Integer[] persist() {
-            return entityManagerFactory.callInTransaction(em -> new Integer[] {
+            return entityManagerFactory.callInTransaction(em -> new Integer[]{
                     persistFlight(em, "PG0001", utc(2031, 10, 20, 9)).getFlightId(),
                     persistFlight(em, "PG0001", utc(2031, 10, 1, 0)).getFlightId(),
                     persistFlight(em, "PG0001", utc(2031, 11, 1, 0)).getFlightId(),
@@ -66,7 +70,8 @@ class FlightRepository_Test
             final var ids = persist();
             final var list = getRepositoryInstance().listByRouteNoAndScheduledDepartureBetween(
                     "PG0001", utc(2031, 10, 1, 0), utc(2031, 11, 1, 0));
-            assertThat(list).extracting(Flight::getFlightId).containsExactlyInAnyOrder(ids[0], ids[1]);
+            assertThat(list).extracting(Flight::getFlightId)
+                    .containsExactlyInAnyOrder(ids[0], ids[1]);
         }
 
         @Test
@@ -90,9 +95,12 @@ class FlightRepository_Test
             final var repository = getRepositoryInstance();
             final var from = utc(2031, 10, 1, 0);
             final var to = utc(2031, 11, 1, 0);
-            assertThat(repository.listByRouteNoAndScheduledDepartureBetween(null, from, to)).isEmpty();
-            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", null, to)).isEmpty();
-            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", from, null)).isEmpty();
+            assertThat(
+                    repository.listByRouteNoAndScheduledDepartureBetween(null, from, to)).isEmpty();
+            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", null,
+                                                                            to)).isEmpty();
+            assertThat(repository.listByRouteNoAndScheduledDepartureBetween("PG0001", from,
+                                                                            null)).isEmpty();
         }
     }
 
@@ -113,9 +121,11 @@ class FlightRepository_Test
         @Test
         void __returnsMonthsWithCounts() {
             persist();
-            final var page = getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(10));
             assertThat(page.content())
-                    .extracting(FlightRepository.MonthFlightCount::year, FlightRepository.MonthFlightCount::month,
+                    .extracting(FlightRepository.MonthFlightCount::year,
+                                FlightRepository.MonthFlightCount::month,
                                 FlightRepository.MonthFlightCount::flights)
                     .containsExactly(tuple(2031, 10, 2L), tuple(2031, 11, 1L), tuple(2032, 1, 1L));
         }
@@ -123,12 +133,15 @@ class FlightRepository_Test
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().selectFlightCountsByMonth(PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectFlightCountsByMonth(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectFlightCountsByMonth(first.nextPageRequest());
             assertThat(second.content())
-                    .extracting(FlightRepository.MonthFlightCount::year, FlightRepository.MonthFlightCount::month)
+                    .extracting(FlightRepository.MonthFlightCount::year,
+                                FlightRepository.MonthFlightCount::month)
                     .containsExactly(tuple(2032, 1));
         }
 

@@ -35,7 +35,8 @@ class SegmentRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private Segment persistSegment(final EntityManager em, final Ticket ticket, final String fareConditions,
+    private Segment persistSegment(final EntityManager em, final Ticket ticket,
+                                   final String fareConditions,
                                    final String price) {
         final var flight = EntityPersisterUtils.newPersistedInstanceOf(em, Flight.class);
         em.flush();
@@ -60,7 +61,7 @@ class SegmentRepository_Test
                 final var s1 = persistSegment(em, ticket, "Economy", "3250.00");
                 final var s2 = persistSegment(em, ticket, "Business", "9000.00");
                 persistSegment(em, other, "Economy", "3250.00");
-                return new Object[] {ticket.getTicketNo(), s1.getFlightId(), s2.getFlightId()};
+                return new Object[]{ticket.getTicketNo(), s1.getFlightId(), s2.getFlightId()};
             });
             final var list = getRepositoryInstance().listByTicketNo((String) result[0]);
             assertThat(list).extracting(Segment::getFlightId)
@@ -76,7 +77,8 @@ class SegmentRepository_Test
                 }
                 return ticket.getTicketNo();
             });
-            assertThat(getRepositoryInstance().listByTicketNo(ticketNo)).hasSize(4).extracting(Segment::getFlightId)
+            assertThat(getRepositoryInstance().listByTicketNo(ticketNo)).hasSize(4)
+                    .extracting(Segment::getFlightId)
                     .isSorted();
         }
 
@@ -110,12 +112,14 @@ class SegmentRepository_Test
         @Test
         void __returnsFareConditionsWithPrices() {
             persist();
-            final var page = getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(SegmentRepository.FareConditionsPrices::fareConditions,
                                 p -> p.cheapest().stripTrailingZeros().toPlainString(),
                                 p -> p.dearest().stripTrailingZeros().toPlainString())
-                    .containsExactly(tuple("Business", "9000", "9000"), tuple("Economy", "1000", "6000"));
+                    .containsExactly(tuple("Business", "9000", "9000"),
+                                     tuple("Economy", "1000", "6000"));
             assertThat(page.content().get(0).average()).isCloseTo(9000.0, within(0.01));
             assertThat(page.content().get(1).average()).isCloseTo(3000.0, within(0.01));
         }
@@ -123,12 +127,16 @@ class SegmentRepository_Test
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(1));
-            assertThat(first.content()).extracting(SegmentRepository.FareConditionsPrices::fareConditions)
+            final var first =
+                    getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(1));
+            assertThat(first.content()).extracting(
+                            SegmentRepository.FareConditionsPrices::fareConditions)
                     .containsExactly("Business");
             assertThat(first.totalElements()).isEqualTo(2L);
-            final var second = getRepositoryInstance().selectPricesByFareConditions(first.nextPageRequest());
-            assertThat(second.content()).extracting(SegmentRepository.FareConditionsPrices::fareConditions)
+            final var second =
+                    getRepositoryInstance().selectPricesByFareConditions(first.nextPageRequest());
+            assertThat(second.content()).extracting(
+                            SegmentRepository.FareConditionsPrices::fareConditions)
                     .containsExactly("Economy");
         }
 

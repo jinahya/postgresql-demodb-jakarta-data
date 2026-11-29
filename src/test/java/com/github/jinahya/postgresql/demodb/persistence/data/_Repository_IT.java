@@ -34,8 +34,8 @@ abstract class _Repository_IT<R extends _Repository<T, K>, T, K>
     static final String PERSISTENCE_UNIT_NAME = "demonstration-it";
 
     /**
-     * Produces the factory of the {@code demonstration-it} unit, and closes it when the container shuts
-     * down.
+     * Produces the factory of the {@code demonstration-it} unit, and closes it when the container
+     * shuts down.
      *
      * @see _Repository_Test.EntityManagerFactoryProducer
      */

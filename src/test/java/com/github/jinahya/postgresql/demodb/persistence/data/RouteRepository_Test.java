@@ -34,18 +34,21 @@ class RouteRepository_Test
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
-     * Persists a randomized route of the specified number, from the specified airport, valid for the specified
-     * month.
+     * Persists a randomized route of the specified number, from the specified airport, valid for
+     * the specified month.
      */
-    private Route persistRoute(final EntityManager em, final String routeNo, final AirportData departure,
+    private Route persistRoute(final EntityManager em, final String routeNo,
+                               final AirportData departure,
                                final YearMonth month) {
         final var route = ObjectRandomizerUtils.newRandomizedInstanceOf(Route.class).orElseThrow();
-        final var validity = "[" + month.atDay(1) + " 00:00:00+00," + month.plusMonths(1).atDay(1) + " 00:00:00+00)";
+        final var validity = "[" + month.atDay(1) + " 00:00:00+00," + month.plusMonths(1).atDay(1) +
+                             " 00:00:00+00)";
         route.setRouteNo(routeNo);
         route.setValidity(validity);
         route.setId(RouteId.of(routeNo, validity));
         route.setDepartureAirportData(departure);
-        route.setArrivalAirportData(EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class));
+        route.setArrivalAirportData(
+                EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class));
         route.setAirplaneData(EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class));
         em.persist(route);
         return route;
@@ -61,15 +64,19 @@ class RouteRepository_Test
         void __returnsRoutesFromTheAirport() {
             final var departure = entityManagerFactory.callInTransaction(em -> {
                 final var svo = EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class);
-                final var other = EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class);
+                final var other =
+                        EntityPersisterUtils.newPersistedInstanceOf(em, AirportData.class);
                 persistRoute(em, "PG0001", svo, YearMonth.of(2031, 1));
                 persistRoute(em, "PG0002", other, YearMonth.of(2031, 1));
                 persistRoute(em, "PG0003", svo, YearMonth.of(2031, 1));
                 return svo.getAirportCode();
             });
             final var list = getRepositoryInstance().listByDepartureAirport(departure);
-            assertThat(list).extracting(Route::getRouteNo).containsExactlyInAnyOrder("PG0001", "PG0003");
-            assertThat(list).allSatisfy(r -> assertThat(r.getDepartureAirportData().getAirportCode()).isEqualTo(departure));
+            assertThat(list).extracting(Route::getRouteNo)
+                    .containsExactlyInAnyOrder("PG0001", "PG0003");
+            assertThat(list).allSatisfy(
+                    r -> assertThat(r.getDepartureAirportData().getAirportCode()).isEqualTo(
+                            departure));
         }
 
         @Test
@@ -82,7 +89,8 @@ class RouteRepository_Test
                 return svo.getAirportCode();
             });
             final var list = getRepositoryInstance().listByDepartureAirport(departure);
-            assertThat(list).extracting(Route::getRouteNo).containsExactly("PG0001", "PG0001", "PG0002");
+            assertThat(list).extracting(Route::getRouteNo)
+                    .containsExactly("PG0001", "PG0001", "PG0002");
             assertThat(list.get(0).getValidity()).isLessThan(list.get(1).getValidity());
         }
 
@@ -116,14 +124,17 @@ class RouteRepository_Test
         @Test
         void __returnsPeriodsOfTheRoute() {
             persist();
-            final var page = getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
-            assertThat(page.content()).hasSize(3).allSatisfy(r -> assertThat(r.getRouteNo()).isEqualTo("PG0001"));
+            final var page =
+                    getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
+            assertThat(page.content()).hasSize(3)
+                    .allSatisfy(r -> assertThat(r.getRouteNo()).isEqualTo("PG0001"));
         }
 
         @Test
         void __orderedByValidity() {
             persist();
-            final var page = getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
             assertThat(page.content()).extracting(Route::getValidity)
                     .containsExactly("[2031-01-01 00:00:00+00,2031-02-01 00:00:00+00)",
                                      "[2031-02-01 00:00:00+00,2031-03-01 00:00:00+00)",
@@ -133,10 +144,12 @@ class RouteRepository_Test
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().listByRouteNo("PG0001", first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().listByRouteNo("PG0001", first.nextPageRequest());
             assertThat(second.content()).extracting(Route::getValidity)
                     .containsExactly("[2031-03-01 00:00:00+00,2031-04-01 00:00:00+00)");
         }
@@ -145,7 +158,8 @@ class RouteRepository_Test
         @Test
         void __nullRouteNo_matchesNothing() {
             persist();
-            assertThat(getRepositoryInstance().listByRouteNo(null, PageRequest.ofSize(10)).content()).isEmpty();
+            assertThat(getRepositoryInstance().listByRouteNo(null, PageRequest.ofSize(10))
+                               .content()).isEmpty();
         }
 
         @Test

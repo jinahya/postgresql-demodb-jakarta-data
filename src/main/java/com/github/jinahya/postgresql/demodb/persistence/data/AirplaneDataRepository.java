@@ -9,14 +9,16 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.util.List;
 
 /**
- * A repository for {@link AirplaneData}, the {@code airplanes_data} table of the demonstration database.
+ * A repository for {@link AirplaneData}, the {@code airplanes_data} table of the demonstration
+ * database.
  * <p>
  * The exercise methods answer the exercises of upstream's {@code EXERCISES.asciidoc} on the
- * {@code airplanes_data} table, one method per exercise, each named in its javadoc by the exercise's
- * id.
+ * {@code airplanes_data} table, one method per exercise, each named in its javadoc by the
+ * exercise's id.
  */
 @Repository
 public interface AirplaneDataRepository
@@ -33,6 +35,7 @@ public interface AirplaneDataRepository
      * @param hours    the airplane's range over its speed, in hours, unrounded.
      */
     record AirplaneHours(AirplaneData airplane, Double hours) {
+
     }
 
     /**

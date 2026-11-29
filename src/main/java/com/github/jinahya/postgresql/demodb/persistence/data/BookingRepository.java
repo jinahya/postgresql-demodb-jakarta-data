@@ -7,6 +7,7 @@ import jakarta.data.repository.CrudRepository;
 import jakarta.data.repository.Param;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -34,12 +35,13 @@ public interface BookingRepository
      * @param total    the sum of their amounts.
      */
     record MonthBookingTotal(int year, int month, long bookings, BigDecimal total) {
+
     }
 
     /**
-     * Lists the bookings made in the specified period ({@code DEMODB_BOOKINGS_B_01}, which asks
-     * for the first minute of the data, {@code 2025-09-01 00:00} to {@code 00:01} UTC, and orders
-     * by {@code bookDate}).
+     * Lists the bookings made in the specified period ({@code DEMODB_BOOKINGS_B_01}, which asks for
+     * the first minute of the data, {@code 2025-09-01 00:00} to {@code 00:01} UTC, and orders by
+     * {@code bookDate}).
      * <p>
      * A {@code @Query} parameter is bound unchecked; a {@code null} one matches nothing.
      *

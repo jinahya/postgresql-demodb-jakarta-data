@@ -7,6 +7,7 @@ import jakarta.data.repository.CrudRepository;
 import jakarta.data.repository.Param;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -32,6 +33,7 @@ public interface FlightRepository
      * @param flights the number of flights scheduled in the month.
      */
     record MonthFlightCount(int year, int month, long flights) {
+
     }
 
     /**
@@ -56,12 +58,12 @@ public interface FlightRepository
                                                            @Param("to") OffsetDateTime to);
 
     /**
-     * Selects how many flights were scheduled to depart in each month
-     * ({@code DEMODB_FLIGHTS_I_01}, which orders by month).
+     * Selects how many flights were scheduled to depart in each month ({@code DEMODB_FLIGHTS_I_01},
+     * which orders by month).
      * <p>
-     * The month is taken out of the scheduled departure in the session's time zone, which the
-     * test units set to UTC, as the exercise's {@code TO_CHAR} does in the container. The order
-     * is in the query.
+     * The month is taken out of the scheduled departure in the session's time zone, which the test
+     * units set to UTC, as the exercise's {@code TO_CHAR} does in the container. The order is in
+     * the query.
      *
      * @param pageRequest the page to return.
      * @return a page of the months with their numbers of flights, the earliest first.

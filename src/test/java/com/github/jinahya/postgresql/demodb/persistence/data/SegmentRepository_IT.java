@@ -37,7 +37,8 @@ class SegmentRepository_IT
         @Test
         void __returnsTheOneSegmentOfTheTicket() {
             final var list = getRepositoryInstance().listByTicketNo("0005432000000");
-            assertThat(list).extracting(Segment::getTicketNo, Segment::getFlightId, Segment::getFareConditions)
+            assertThat(list).extracting(Segment::getTicketNo, Segment::getFlightId,
+                                        Segment::getFareConditions)
                     .containsExactly(tuple("0005432000000", 108, "Economy"));
             assertThat(list.getFirst().getPrice()).isEqualByComparingTo(new BigDecimal("3250.00"));
         }
@@ -55,12 +56,14 @@ class SegmentRepository_IT
 
         @Test
         void __returnsTheThreeFareConditionsWithTheirPrices() {
-            final var page = getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(SegmentRepository.FareConditionsPrices::fareConditions,
                                 p -> p.cheapest().stripTrailingZeros().toPlainString(),
                                 p -> p.dearest().stripTrailingZeros().toPlainString())
-                    .containsExactly(tuple("Business", "3500", "119500"), tuple("Comfort", "2275", "65325"),
+                    .containsExactly(tuple("Business", "3500", "119500"),
+                                     tuple("Comfort", "2275", "65325"),
                                      tuple("Economy", "1750", "59750"));
             assertThat(page.content().get(0).average()).isCloseTo(11826.86, within(0.01));
             assertThat(page.content().get(1).average()).isCloseTo(6422.43, within(0.01));
@@ -69,11 +72,14 @@ class SegmentRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().selectPricesByFareConditions(PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectPricesByFareConditions(first.nextPageRequest());
-            assertThat(second.content()).extracting(SegmentRepository.FareConditionsPrices::fareConditions)
+            final var second =
+                    getRepositoryInstance().selectPricesByFareConditions(first.nextPageRequest());
+            assertThat(second.content()).extracting(
+                            SegmentRepository.FareConditionsPrices::fareConditions)
                     .containsExactly("Economy");
         }
 

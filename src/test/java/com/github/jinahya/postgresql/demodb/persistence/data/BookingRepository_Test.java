@@ -33,13 +33,16 @@ class BookingRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private static OffsetDateTime utc(final int year, final int month, final int day, final int hour,
+    private static OffsetDateTime utc(final int year, final int month, final int day,
+                                      final int hour,
                                       final int minute, final int second) {
         return OffsetDateTime.of(year, month, day, hour, minute, second, 0, ZoneOffset.UTC);
     }
 
-    private Booking persistBooking(final EntityManager em, final OffsetDateTime bookDate, final String amount) {
-        final var booking = ObjectRandomizerUtils.newRandomizedInstanceOf(Booking.class).orElseThrow();
+    private Booking persistBooking(final EntityManager em, final OffsetDateTime bookDate,
+                                   final String amount) {
+        final var booking =
+                ObjectRandomizerUtils.newRandomizedInstanceOf(Booking.class).orElseThrow();
         booking.setBookDate(bookDate);
         booking.setTotalAmount(new BigDecimal(amount));
         em.persist(booking);
@@ -58,7 +61,7 @@ class BookingRepository_Test
 
         // two within the minute, out of order, one at its end, one before it
         private String[] persist() {
-            return entityManagerFactory.callInTransaction(em -> new String[] {
+            return entityManagerFactory.callInTransaction(em -> new String[]{
                     persistBooking(em, utc(2031, 9, 1, 0, 0, 40), "5000.00").getBookRef(),
                     persistBooking(em, utc(2031, 9, 1, 0, 0, 5), "5000.00").getBookRef(),
                     persistBooking(em, utc(2031, 9, 1, 0, 1, 0), "5000.00").getBookRef(),
@@ -70,7 +73,8 @@ class BookingRepository_Test
         void __returnsBookingsOfThePeriod() {
             final var refs = persist();
             final var list = getRepositoryInstance().listByBookDateBetween(FROM, TO);
-            assertThat(list).extracting(Booking::getBookRef).containsExactlyInAnyOrder(refs[0], refs[1]);
+            assertThat(list).extracting(Booking::getBookRef)
+                    .containsExactlyInAnyOrder(refs[0], refs[1]);
         }
 
         @Test
@@ -112,11 +116,14 @@ class BookingRepository_Test
         @Test
         void __returnsMonthsWithCountsAndTotals() {
             persist();
-            final var page = getRepositoryInstance().selectBookingCountsAndTotalsByMonth(PageRequest.ofSize(10));
+            final var page = getRepositoryInstance().selectBookingCountsAndTotalsByMonth(
+                    PageRequest.ofSize(10));
             assertThat(page.content())
-                    .extracting(BookingRepository.MonthBookingTotal::year, BookingRepository.MonthBookingTotal::month,
+                    .extracting(BookingRepository.MonthBookingTotal::year,
+                                BookingRepository.MonthBookingTotal::month,
                                 BookingRepository.MonthBookingTotal::bookings,
-                                t -> t.total().compareTo(BigDecimal.ZERO) == 0 ? "0" : t.total().stripTrailingZeros().toPlainString())
+                                t -> t.total().compareTo(BigDecimal.ZERO) == 0 ? "0" : t.total()
+                                        .stripTrailingZeros().toPlainString())
                     .containsExactly(tuple(2031, 9, 2L, "2500"), tuple(2031, 10, 1L, "3000"),
                                      tuple(2032, 1, 1L, "4000"));
         }
@@ -124,18 +131,22 @@ class BookingRepository_Test
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectBookingCountsAndTotalsByMonth(PageRequest.ofSize(2));
+            final var first = getRepositoryInstance().selectBookingCountsAndTotalsByMonth(
+                    PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectBookingCountsAndTotalsByMonth(first.nextPageRequest());
+            final var second = getRepositoryInstance().selectBookingCountsAndTotalsByMonth(
+                    first.nextPageRequest());
             assertThat(second.content())
-                    .extracting(BookingRepository.MonthBookingTotal::year, BookingRepository.MonthBookingTotal::month)
+                    .extracting(BookingRepository.MonthBookingTotal::year,
+                                BookingRepository.MonthBookingTotal::month)
                     .containsExactly(tuple(2032, 1));
         }
 
         @Test
         void __nullPageRequest_npe() {
-            assertThatThrownBy(() -> getRepositoryInstance().selectBookingCountsAndTotalsByMonth(null))
+            assertThatThrownBy(
+                    () -> getRepositoryInstance().selectBookingCountsAndTotalsByMonth(null))
                     .isInstanceOf(NullPointerException.class);
         }
     }

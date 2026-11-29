@@ -36,7 +36,8 @@ class AirportDataRepository_IT
             assertThat(list).hasSize(65)
                     .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo("Europe/Moscow"));
             assertThat(list).extracting(AirportData::getAirportCode)
-                    .startsWith("AAQ", "AER", "AMV", "ARH", "BKA", "BWO", "BZK", "CEE", "CKL", "CSH");
+                    .startsWith("AAQ", "AER", "AMV", "ARH", "BKA", "BWO", "BZK", "CEE", "CKL",
+                                "CSH");
         }
 
         @Test
@@ -58,7 +59,8 @@ class AirportDataRepository_IT
 
         @Test
         void __returnsTheTenTimezonesWithTheMostAirports() {
-            final var page = getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(AirportDataRepository.TimezoneAirportCount::timezone,
                                 AirportDataRepository.TimezoneAirportCount::airports)
@@ -77,12 +79,16 @@ class AirportDataRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(5));
+            final var first =
+                    getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(5));
             assertThat(first.content()).hasSize(5);
             assertThat(first.totalElements()).isGreaterThan(10L);
-            final var second = getRepositoryInstance().selectAirportCountsByTimezone(first.nextPageRequest());
-            assertThat(second.content()).extracting(AirportDataRepository.TimezoneAirportCount::timezone)
-                    .containsExactly("Europe/Paris", "America/Toronto", "America/Denver", "Asia/Kolkata",
+            final var second =
+                    getRepositoryInstance().selectAirportCountsByTimezone(first.nextPageRequest());
+            assertThat(second.content()).extracting(
+                            AirportDataRepository.TimezoneAirportCount::timezone)
+                    .containsExactly("Europe/Paris", "America/Toronto", "America/Denver",
+                                     "Asia/Kolkata",
                                      "Europe/London");
         }
 

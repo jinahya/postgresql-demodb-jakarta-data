@@ -35,8 +35,11 @@ class RouteRepository_IT
         void __returnsTheThirtyFourRoutesFromSheremetyevo() {
             final var list = getRepositoryInstance().listByDepartureAirport("SVO");
             assertThat(list).hasSize(34)
-                    .allSatisfy(r -> assertThat(r.getDepartureAirportData().getAirportCode()).isEqualTo("SVO"));
-            assertThat(list).extracting(Route::getRouteNo, r -> r.getArrivalAirportData().getAirportCode(),
+                    .allSatisfy(
+                            r -> assertThat(r.getDepartureAirportData().getAirportCode()).isEqualTo(
+                                    "SVO"));
+            assertThat(list).extracting(Route::getRouteNo,
+                                        r -> r.getArrivalAirportData().getAirportCode(),
                                         r -> r.getAirplaneData().getAirplaneCode())
                     .startsWith(tuple("PG0006", "KJA", "789"), tuple("PG0006", "KJA", "E70"),
                                 tuple("PG0006", "KJA", "339"), tuple("PG0006", "KJA", "32N"),
@@ -67,9 +70,12 @@ class RouteRepository_IT
 
         @Test
         void __returnsTheFourPeriodsOfPg0001() {
-            final var page = getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
-            assertThat(page.content()).extracting(Route::getRouteNo, r -> r.getAirplaneData().getAirplaneCode())
-                    .containsExactly(tuple("PG0001", "339"), tuple("PG0001", "789"), tuple("PG0001", "789"),
+            final var page =
+                    getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(10));
+            assertThat(page.content()).extracting(Route::getRouteNo,
+                                                  r -> r.getAirplaneData().getAirplaneCode())
+                    .containsExactly(tuple("PG0001", "339"), tuple("PG0001", "789"),
+                                     tuple("PG0001", "789"),
                                      tuple("PG0001", "77W"));
             assertThat(page.content()).extracting(Route::getValidity)
                     .containsExactly("[\"2025-10-01 00:00:00+00\",\"2025-11-01 00:00:00+00\")",
@@ -80,16 +86,20 @@ class RouteRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(3));
+            final var first =
+                    getRepositoryInstance().listByRouteNo("PG0001", PageRequest.ofSize(3));
             assertThat(first.content()).hasSize(3);
             assertThat(first.totalElements()).isEqualTo(4L);
-            final var second = getRepositoryInstance().listByRouteNo("PG0001", first.nextPageRequest());
-            assertThat(second.content()).extracting(r -> r.getAirplaneData().getAirplaneCode()).containsExactly("77W");
+            final var second =
+                    getRepositoryInstance().listByRouteNo("PG0001", first.nextPageRequest());
+            assertThat(second.content()).extracting(r -> r.getAirplaneData().getAirplaneCode())
+                    .containsExactly("77W");
         }
 
         @Test
         void __nullRouteNo_matchesNothing() {
-            assertThat(getRepositoryInstance().listByRouteNo(null, PageRequest.ofSize(10)).content()).isEmpty();
+            assertThat(getRepositoryInstance().listByRouteNo(null, PageRequest.ofSize(10))
+                               .content()).isEmpty();
         }
 
         @Test

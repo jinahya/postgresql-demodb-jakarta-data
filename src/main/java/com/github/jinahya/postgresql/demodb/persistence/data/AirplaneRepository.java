@@ -9,6 +9,7 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.util.List;
 
 /**
@@ -32,6 +33,7 @@ public interface AirplaneRepository
      * @param airplanes the number of airplanes of the maker.
      */
     record MakerAirplaneCount(String maker, long airplanes) {
+
     }
 
     /**
@@ -49,8 +51,8 @@ public interface AirplaneRepository
      * ({@code DEMODB_AIRPLANES_I_01}, which orders by {@code airplanes} descending, then by
      * {@code maker}).
      * <p>
-     * JPQL has no {@code SPLIT_PART}; the maker is the model up to its first space. The order is
-     * in the query.
+     * JPQL has no {@code SPLIT_PART}; the maker is the model up to its first space. The order is in
+     * the query.
      *
      * @param pageRequest the page to return.
      * @return a page of the makers with their numbers of airplanes, the most first.

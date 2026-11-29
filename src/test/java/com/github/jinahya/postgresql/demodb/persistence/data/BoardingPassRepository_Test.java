@@ -34,10 +34,11 @@ class BoardingPassRepository_Test
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
-     * Persists a boarding pass on the specified flight, on a ticket of its own, with the specified seat and boarding
-     * number.
+     * Persists a boarding pass on the specified flight, on a ticket of its own, with the specified
+     * seat and boarding number.
      */
-    private BoardingPass persistPass(final EntityManager em, final Flight flight, final String seatNo,
+    private BoardingPass persistPass(final EntityManager em, final Flight flight,
+                                     final String seatNo,
                                      final Integer boardingNo) {
         final var ticket = EntityPersisterUtils.newPersistedInstanceOf(em, Ticket.class);
         em.flush();
@@ -49,7 +50,8 @@ class BoardingPassRepository_Test
         final var pass = BoardingPass.of(segment);
         pass.setSeatNo(seatNo);
         pass.setBoardingNo(boardingNo);
-        pass.setBoardingTime(boardingNo == null ? null : flight.getScheduledDeparture().minusMinutes(30));
+        pass.setBoardingTime(
+                boardingNo == null ? null : flight.getScheduledDeparture().minusMinutes(30));
         em.persist(pass);
         return pass;
     }
@@ -69,7 +71,7 @@ class BoardingPassRepository_Test
                 final var p1 = persistPass(em, flight, "1A", 1);
                 final var p2 = persistPass(em, flight, "2A", 2);
                 persistPass(em, other, "1A", 1);
-                return new Object[] {flight.getFlightId(), p1.getTicketNo(), p2.getTicketNo()};
+                return new Object[]{flight.getFlightId(), p1.getTicketNo(), p2.getTicketNo()};
             });
             final var list = getRepositoryInstance().listByFlightId((Integer) result[0]);
             assertThat(list).extracting(BoardingPass::getTicketNo)
@@ -84,7 +86,7 @@ class BoardingPassRepository_Test
                 final var third = persistPass(em, flight, "3A", 3);
                 final var notBoarded = persistPass(em, flight, "9A", null);
                 final var first = persistPass(em, flight, "1A", 1);
-                return new Object[] {flight.getFlightId(), first.getTicketNo(), third.getTicketNo(),
+                return new Object[]{flight.getFlightId(), first.getTicketNo(), third.getTicketNo(),
                         notBoarded.getTicketNo()};
             });
             final var list = getRepositoryInstance().listByFlightId((Integer) result[0]);
@@ -114,7 +116,7 @@ class BoardingPassRepository_Test
                 final var flight = EntityPersisterUtils.newPersistedInstanceOf(em, Flight.class);
                 em.flush();
                 int boardingNo = 1;
-                for (final var seatNo : new String[] {"22D", "20D", "1A", "20D", "22D", "20D"}) {
+                for (final var seatNo : new String[]{"22D", "20D", "1A", "20D", "22D", "20D"}) {
                     persistPass(em, flight, seatNo, boardingNo++);
                 }
             });
@@ -123,7 +125,8 @@ class BoardingPassRepository_Test
         @Test
         void __returnsSeatNosWithCounts() {
             persist();
-            final var page = getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(BoardingPassRepository.SeatBoardedCount::seatNo,
                                 BoardingPassRepository.SeatBoardedCount::boarded)
@@ -133,7 +136,8 @@ class BoardingPassRepository_Test
         @Test
         void __orderedByBoardedDescendingThenSeatNo() {
             persist();
-            final var page = getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(10));
             assertThat(page.content()).extracting(BoardingPassRepository.SeatBoardedCount::seatNo)
                     .containsExactly("20D", "22D", "1A");
         }
@@ -141,10 +145,12 @@ class BoardingPassRepository_Test
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectBoardedCountsBySeatNo(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(first.nextPageRequest());
             assertThat(second.content()).extracting(BoardingPassRepository.SeatBoardedCount::seatNo)
                     .containsExactly("1A");
         }

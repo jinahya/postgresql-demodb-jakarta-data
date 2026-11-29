@@ -33,16 +33,20 @@ class AirportRepository_IT
         @Test
         void __returnsTheFiftyFiveAirportsOfNorway() {
             final var list = getRepositoryInstance().listByCountry("Norway");
-            assertThat(list).hasSize(55).allSatisfy(a -> assertThat(a.getCountry()).isEqualTo("Norway"));
-            assertThat(list).extracting(Airport::getAirportCode, Airport::getAirportName, Airport::getCity)
+            assertThat(list).hasSize(55)
+                    .allSatisfy(a -> assertThat(a.getCountry()).isEqualTo("Norway"));
+            assertThat(list).extracting(Airport::getAirportCode, Airport::getAirportName,
+                                        Airport::getCity)
                     .startsWith(tuple("AES", "Vigra", "Ålesund"), tuple("ALF", "Alta", "Alta"),
-                                tuple("ANX", "Andøya", "Andenes"), tuple("BDU", "Bardufoss", "Bardufoss"),
+                                tuple("ANX", "Andøya", "Andenes"),
+                                tuple("BDU", "Bardufoss", "Bardufoss"),
                                 tuple("BGO", "Flesland", "Bergen"));
         }
 
         @Test
         void __orderedByAirportCode() {
-            assertThat(getRepositoryInstance().listByCountry("Norway")).extracting(Airport::getAirportCode)
+            assertThat(getRepositoryInstance().listByCountry("Norway")).extracting(
+                            Airport::getAirportCode)
                     .isSorted();
         }
 
@@ -58,7 +62,8 @@ class AirportRepository_IT
 
         @Test
         void __returnsTheTenCountriesWithTheMostAirports() {
-            final var page = getRepositoryInstance().selectAirportCountsByCountry(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectAirportCountsByCountry(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(AirportRepository.CountryAirportCount::country,
                                 AirportRepository.CountryAirportCount::airports)
@@ -77,10 +82,12 @@ class AirportRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectAirportCountsByCountry(PageRequest.ofSize(5));
+            final var first =
+                    getRepositoryInstance().selectAirportCountsByCountry(PageRequest.ofSize(5));
             assertThat(first.content()).hasSize(5);
             assertThat(first.totalElements()).isGreaterThan(10L);
-            final var second = getRepositoryInstance().selectAirportCountsByCountry(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectAirportCountsByCountry(first.nextPageRequest());
             assertThat(second.content()).extracting(AirportRepository.CountryAirportCount::country)
                     .containsExactly("Russia", "France", "India", "Indonesia", "United Kingdom");
         }

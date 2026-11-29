@@ -30,9 +30,11 @@ class TicketRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private Ticket persistTicket(final EntityManager em, final Booking booking, final String passengerId,
+    private Ticket persistTicket(final EntityManager em, final Booking booking,
+                                 final String passengerId,
                                  final String passengerName) {
-        final var ticket = ObjectRandomizerUtils.newRandomizedInstanceOf(Ticket.class).orElseThrow();
+        final var ticket =
+                ObjectRandomizerUtils.newRandomizedInstanceOf(Ticket.class).orElseThrow();
         ticket.setBooking(booking);
         ticket.setPassengerId(passengerId);
         ticket.setPassengerName(passengerName);
@@ -54,11 +56,13 @@ class TicketRepository_Test
                 final var t1 = persistTicket(em, booking, "KR 1", "A");
                 final var t2 = persistTicket(em, booking, "KR 2", "B");
                 persistTicket(em, other, "KR 3", "C");
-                return new String[] {booking.getBookRef(), t1.getTicketNo(), t2.getTicketNo()};
+                return new String[]{booking.getBookRef(), t1.getTicketNo(), t2.getTicketNo()};
             });
             final var list = getRepositoryInstance().listByBookRef(result[0]);
-            assertThat(list).extracting(Ticket::getTicketNo).containsExactlyInAnyOrder(result[1], result[2]);
-            assertThat(list).allSatisfy(t -> assertThat(t.getBooking().getBookRef()).isEqualTo(result[0]));
+            assertThat(list).extracting(Ticket::getTicketNo)
+                    .containsExactlyInAnyOrder(result[1], result[2]);
+            assertThat(list).allSatisfy(
+                    t -> assertThat(t.getBooking().getBookRef()).isEqualTo(result[0]));
         }
 
         @Test
@@ -70,7 +74,8 @@ class TicketRepository_Test
                 }
                 return booking.getBookRef();
             });
-            assertThat(getRepositoryInstance().listByBookRef(bookRef)).hasSize(5).extracting(Ticket::getTicketNo)
+            assertThat(getRepositoryInstance().listByBookRef(bookRef)).hasSize(5)
+                    .extracting(Ticket::getTicketNo)
                     .isSorted();
         }
 
@@ -106,7 +111,8 @@ class TicketRepository_Test
         @Test
         void __returnsPassengersWithCounts() {
             persist();
-            final var page = getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(TicketRepository.PassengerTicketCount::passengerId,
                                 TicketRepository.PassengerTicketCount::passengerName,
@@ -118,19 +124,24 @@ class TicketRepository_Test
         @Test
         void __orderedByTicketsDescendingThenPassengerId() {
             persist();
-            final var page = getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(10));
-            assertThat(page.content()).extracting(TicketRepository.PassengerTicketCount::passengerId)
+            final var page =
+                    getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(10));
+            assertThat(page.content()).extracting(
+                            TicketRepository.PassengerTicketCount::passengerId)
                     .containsExactly("KR 3", "KR 2", "KR 1");
         }
 
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectTicketCountsByPassenger(first.nextPageRequest());
-            assertThat(second.content()).extracting(TicketRepository.PassengerTicketCount::passengerId)
+            final var second =
+                    getRepositoryInstance().selectTicketCountsByPassenger(first.nextPageRequest());
+            assertThat(second.content()).extracting(
+                            TicketRepository.PassengerTicketCount::passengerId)
                     .containsExactly("KR 1");
         }
 

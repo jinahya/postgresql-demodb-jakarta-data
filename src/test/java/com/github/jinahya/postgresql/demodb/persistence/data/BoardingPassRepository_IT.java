@@ -35,7 +35,8 @@ class BoardingPassRepository_IT
         void __returnsTheFortyEightPassesOfTheFlight1() {
             final var list = getRepositoryInstance().listByFlightId(1);
             assertThat(list).hasSize(48).allSatisfy(p -> assertThat(p.getFlightId()).isEqualTo(1));
-            assertThat(list).extracting(BoardingPass::getTicketNo, BoardingPass::getSeatNo, BoardingPass::getBoardingNo)
+            assertThat(list).extracting(BoardingPass::getTicketNo, BoardingPass::getSeatNo,
+                                        BoardingPass::getBoardingNo)
                     .startsWith(tuple("0005432486526", "24A", 1), tuple("0005432803911", "13C", 2),
                                 tuple("0005432498784", "14B", 3), tuple("0005432803924", "20A", 4),
                                 tuple("0005432533210", "29D", 5));
@@ -44,7 +45,8 @@ class BoardingPassRepository_IT
         @Test
         void __orderedByBoardingNo() {
             final var list = getRepositoryInstance().listByFlightId(1);
-            assertThat(list).extracting(BoardingPass::getBoardingNo).doesNotContainNull().isSorted();
+            assertThat(list).extracting(BoardingPass::getBoardingNo).doesNotContainNull()
+                    .isSorted();
         }
 
         @Test
@@ -60,7 +62,8 @@ class BoardingPassRepository_IT
 
         @Test
         void __returnsTheFiveSeatsBoardedTheMost() {
-            final var page = getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(5));
+            final var page =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(5));
             assertThat(page.content())
                     .extracting(BoardingPassRepository.SeatBoardedCount::seatNo,
                                 BoardingPassRepository.SeatBoardedCount::boarded)
@@ -70,10 +73,12 @@ class BoardingPassRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(3));
+            final var first =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(PageRequest.ofSize(3));
             assertThat(first.content()).hasSize(3);
             assertThat(first.totalElements()).isGreaterThan(5L);
-            final var second = getRepositoryInstance().selectBoardedCountsBySeatNo(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectBoardedCountsBySeatNo(first.nextPageRequest());
             assertThat(second.content()).extracting(BoardingPassRepository.SeatBoardedCount::seatNo)
                     .startsWith("20C", "22A");
         }

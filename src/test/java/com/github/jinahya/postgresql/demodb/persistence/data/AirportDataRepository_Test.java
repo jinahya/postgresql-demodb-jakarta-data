@@ -28,8 +28,10 @@ class AirportDataRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private AirportData persistAirport(final jakarta.persistence.EntityManager em, final String timezone) {
-        final var airport = ObjectRandomizerUtils.newRandomizedInstanceOf(AirportData.class).orElseThrow();
+    private AirportData persistAirport(final jakarta.persistence.EntityManager em,
+                                       final String timezone) {
+        final var airport =
+                ObjectRandomizerUtils.newRandomizedInstanceOf(AirportData.class).orElseThrow();
         airport.setTimezone(timezone);
         em.persist(airport);
         return airport;
@@ -43,13 +45,14 @@ class AirportDataRepository_Test
 
         @Test
         void __returnsAirportsOfTheTimezone() {
-            final var codes = entityManagerFactory.callInTransaction(em -> new String[] {
+            final var codes = entityManagerFactory.callInTransaction(em -> new String[]{
                     persistAirport(em, "Europe/Moscow").getAirportCode(),
                     persistAirport(em, "Asia/Seoul").getAirportCode(),
                     persistAirport(em, "Europe/Moscow").getAirportCode()
             });
             final var list = getRepositoryInstance().listByTimezone("Europe/Moscow");
-            assertThat(list).extracting(AirportData::getAirportCode).containsExactlyInAnyOrder(codes[0], codes[2]);
+            assertThat(list).extracting(AirportData::getAirportCode)
+                    .containsExactlyInAnyOrder(codes[0], codes[2]);
         }
 
         @Test
@@ -94,7 +97,8 @@ class AirportDataRepository_Test
         @Test
         void __returnsTimezonesWithCounts() {
             persist();
-            final var page = getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(AirportDataRepository.TimezoneAirportCount::timezone,
                                 AirportDataRepository.TimezoneAirportCount::airports)
@@ -105,19 +109,24 @@ class AirportDataRepository_Test
         @Test
         void __orderedByAirportsDescendingThenTimezone() {
             persist();
-            final var page = getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
-            assertThat(page.content()).extracting(AirportDataRepository.TimezoneAirportCount::timezone)
+            final var page =
+                    getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(10));
+            assertThat(page.content()).extracting(
+                            AirportDataRepository.TimezoneAirportCount::timezone)
                     .containsExactly("Europe/Moscow", "Asia/Seoul", "Pacific/Tahiti");
         }
 
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().selectAirportCountsByTimezone(PageRequest.ofSize(2));
             assertThat(first.content()).hasSize(2);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectAirportCountsByTimezone(first.nextPageRequest());
-            assertThat(second.content()).extracting(AirportDataRepository.TimezoneAirportCount::timezone)
+            final var second =
+                    getRepositoryInstance().selectAirportCountsByTimezone(first.nextPageRequest());
+            assertThat(second.content()).extracting(
+                            AirportDataRepository.TimezoneAirportCount::timezone)
                     .containsExactly("Pacific/Tahiti");
         }
 

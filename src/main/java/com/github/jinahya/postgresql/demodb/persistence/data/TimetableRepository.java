@@ -5,6 +5,7 @@ import jakarta.data.repository.CrudRepository;
 import jakarta.data.repository.Param;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -49,9 +50,9 @@ public interface TimetableRepository
      * Counts the flights which depart on another local day than the UTC one
      * ({@code DEMODB_TIMETABLE_I_01}).
      * <p>
-     * The exercise compares the dates; two dates at most a day apart differ exactly when their
-     * days of the month do, so the days are compared, {@code EXTRACT} being what JPQL has. The UTC
-     * day of the departure is the session's, which the test units set to UTC.
+     * The exercise compares the dates; two dates at most a day apart differ exactly when their days
+     * of the month do, so the days are compared, {@code EXTRACT} being what JPQL has. The UTC day
+     * of the departure is the session's, which the test units set to UTC.
      *
      * @return the number of flights departing on another local day than the UTC one.
      */

@@ -18,8 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The unit tests of {@link TimetableRepository}.
  * <p>
- * The view is a table on the in-memory unit, and its columns are read-only in the mapping, so a test inserts the
- * rows it queries with SQL.
+ * The view is a table on the in-memory unit, and its columns are read-only in the mapping, so a
+ * test inserts the rows it queries with SQL.
  */
 @AddBeanClasses(TimetableRepository_.class)
 class TimetableRepository_Test
@@ -31,13 +31,15 @@ class TimetableRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    private static OffsetDateTime utc(final int year, final int month, final int day, final int hour) {
+    private static OffsetDateTime utc(final int year, final int month, final int day,
+                                      final int hour) {
         return OffsetDateTime.of(year, month, day, hour, 0, 0, 0, ZoneOffset.UTC);
     }
 
     /**
-     * Inserts a row from the specified airport, departing at the specified instant, which is the instant plus the
-     * specified hours in local time, into the view's table, and returns the row read back.
+     * Inserts a row from the specified airport, departing at the specified instant, which is the
+     * instant plus the specified hours in local time, into the view's table, and returns the row
+     * read back.
      */
     private Timetable persistRow(final EntityManager em, final String departureAirport,
                                  final OffsetDateTime departure, final int localOffsetHours) {
@@ -63,7 +65,9 @@ class TimetableRepository_Test
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    @DisplayName("DEMODB_TIMETABLE_B_01: listByDepartureAirportAndScheduledDepartureBetween(departureAirport, from, to)")
+    @DisplayName(
+            "DEMODB_TIMETABLE_B_01: listByDepartureAirportAndScheduledDepartureBetween" +
+            "(departureAirport, from, to)")
     @Nested
     class ListByDepartureAirportAndScheduledDepartureBetweenTest {
 
@@ -71,7 +75,7 @@ class TimetableRepository_Test
 
         // two from svo within the day, one from svo after it, one from elsewhere within it
         private Integer[] persist() {
-            return entityManagerFactory.callInTransaction(em -> new Integer[] {
+            return entityManagerFactory.callInTransaction(em -> new Integer[]{
                     persistRow(em, "svo", NOW.plusHours(20), 3).getFlightId(),
                     persistRow(em, "svo", NOW, 3).getFlightId(),
                     persistRow(em, "svo", NOW.plusHours(24), 3).getFlightId(),
@@ -82,16 +86,19 @@ class TimetableRepository_Test
         @Test
         void __returnsFlightsFromTheAirportInThePeriod() {
             final var ids = persist();
-            final var list = getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                    "svo", NOW, NOW.plusHours(24));
-            assertThat(list).extracting(Timetable::getFlightId).containsExactlyInAnyOrder(ids[0], ids[1]);
+            final var list =
+                    getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
+                            "svo", NOW, NOW.plusHours(24));
+            assertThat(list).extracting(Timetable::getFlightId)
+                    .containsExactlyInAnyOrder(ids[0], ids[1]);
         }
 
         @Test
         void __orderedByScheduledDeparture() {
             final var ids = persist();
-            final var list = getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
-                    "svo", NOW, NOW.plusHours(24));
+            final var list =
+                    getRepositoryInstance().listByDepartureAirportAndScheduledDepartureBetween(
+                            "svo", NOW, NOW.plusHours(24));
             assertThat(list).extracting(Timetable::getFlightId).containsExactly(ids[1], ids[0]);
         }
 
@@ -107,9 +114,12 @@ class TimetableRepository_Test
             persist();
             final var repository = getRepositoryInstance();
             final var to = NOW.plusHours(24);
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW, to)).isEmpty();
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", null, to)).isEmpty();
-            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", NOW, null)).isEmpty();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween(null, NOW,
+                                                                                     to)).isEmpty();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", null,
+                                                                                     to)).isEmpty();
+            assertThat(repository.listByDepartureAirportAndScheduledDepartureBetween("svo", NOW,
+                                                                                     null)).isEmpty();
         }
     }
 

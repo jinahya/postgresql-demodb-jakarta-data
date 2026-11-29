@@ -21,7 +21,6 @@ package com.github.jinahya.postgresql.demodb.persistence;
  */
 
 import com.github.jinahya.postgresql.demodb.persistence.mapped.MappedBooking;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 

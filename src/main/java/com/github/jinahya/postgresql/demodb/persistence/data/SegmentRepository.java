@@ -11,6 +11,7 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -38,6 +39,7 @@ public interface SegmentRepository
      */
     record FareConditionsPrices(String fareConditions, BigDecimal cheapest, Double average,
                                 BigDecimal dearest) {
+
     }
 
     /**
@@ -55,8 +57,8 @@ public interface SegmentRepository
      * Selects, for each fare conditions, the cheapest, the average and the dearest price
      * ({@code DEMODB_SEGMENTS_I_01}, which orders by {@code fareConditions}).
      * <p>
-     * The exercise rounds the average to two decimals; it comes back here as the provider
-     * computes it. The order is in the query.
+     * The exercise rounds the average to two decimals; it comes back here as the provider computes
+     * it. The order is in the query.
      *
      * @param pageRequest the page to return.
      * @return a page of the fare conditions with their prices, by name.

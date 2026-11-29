@@ -10,6 +10,7 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.util.List;
 
 /**
@@ -33,6 +34,7 @@ public interface AirportRepository
      * @param airports the number of airports in the country.
      */
     record CountryAirportCount(String country, long airports) {
+
     }
 
     /**

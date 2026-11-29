@@ -34,7 +34,8 @@ class AirplaneDataRepository_IT
         @Test
         void __returnsTheTenAirplanes() {
             final var list = getRepositoryInstance().listAll();
-            assertThat(list).extracting(AirplaneData::getAirplaneCode, AirplaneData::getRange, AirplaneData::getSpeed)
+            assertThat(list).extracting(AirplaneData::getAirplaneCode, AirplaneData::getRange,
+                                        AirplaneData::getSpeed)
                     .containsExactly(
                             tuple("32N", 6500, 830),
                             tuple("339", 13300, 870),
@@ -50,7 +51,8 @@ class AirplaneDataRepository_IT
 
         @Test
         void __orderedByAirplaneCode() {
-            assertThat(getRepositoryInstance().listAll()).extracting(AirplaneData::getAirplaneCode).isSorted();
+            assertThat(getRepositoryInstance().listAll()).extracting(AirplaneData::getAirplaneCode)
+                    .isSorted();
         }
     }
 
@@ -62,7 +64,8 @@ class AirplaneDataRepository_IT
         void __returnsTheAirplanesWithTheirHours() {
             final var page = getRepositoryInstance().selectHoursAtFullRange(PageRequest.ofSize(10));
             assertThat(page.content()).extracting(h -> h.airplane().getAirplaneCode())
-                    .containsExactly("351", "77W", "789", "339", "35X", "7M7", "32N", "76F", "E70", "CR7");
+                    .containsExactly("351", "77W", "789", "339", "35X", "7M7", "32N", "76F", "E70",
+                                     "CR7");
             final double[] hours = {18.29, 16.13, 15.33, 15.29, 9.63, 8.33, 7.83, 7.06, 5.00, 3.74};
             for (int i = 0; i < hours.length; i++) {
                 assertThat(page.content().get(i).hours()).isCloseTo(hours[i], within(0.01));
@@ -74,7 +77,8 @@ class AirplaneDataRepository_IT
             final var first = getRepositoryInstance().selectHoursAtFullRange(PageRequest.ofSize(4));
             assertThat(first.content()).hasSize(4);
             assertThat(first.totalElements()).isEqualTo(10L);
-            final var second = getRepositoryInstance().selectHoursAtFullRange(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectHoursAtFullRange(first.nextPageRequest());
             assertThat(second.content()).extracting(h -> h.airplane().getAirplaneCode())
                     .containsExactly("35X", "7M7", "32N", "76F");
         }

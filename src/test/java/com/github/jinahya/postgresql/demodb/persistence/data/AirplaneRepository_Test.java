@@ -19,8 +19,8 @@ import static org.assertj.core.api.Assertions.tuple;
 /**
  * The unit tests of {@link AirplaneRepository}.
  * <p>
- * The view is a table on the in-memory unit, and its columns are read-only in the mapping, so a test inserts the
- * airplanes it queries with SQL.
+ * The view is a table on the in-memory unit, and its columns are read-only in the mapping, so a
+ * test inserts the airplanes it queries with SQL.
  */
 @AddBeanClasses(AirplaneRepository_.class)
 class AirplaneRepository_Test
@@ -33,7 +33,8 @@ class AirplaneRepository_Test
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
-     * Returns a random code of three lower-case letters, which never collides with an installed, upper-case one.
+     * Returns a random code of three lower-case letters, which never collides with an installed,
+     * upper-case one.
      */
     private static String randomCode() {
         final var random = ThreadLocalRandom.current();
@@ -45,11 +46,14 @@ class AirplaneRepository_Test
     }
 
     /**
-     * Inserts an airplane of the specified model into the view's table, and returns the row read back.
+     * Inserts an airplane of the specified model into the view's table, and returns the row read
+     * back.
      */
     private Airplane persistAirplane(final EntityManager em, final String model) {
         final var code = randomCode();
-        em.createNativeQuery("insert into airplanes (airplane_code, model, range, speed) values (?1, ?2, ?3, ?4)")
+        em.createNativeQuery(
+                        "insert into airplanes (airplane_code, model, range, speed) values (?1, " +
+                        "?2, ?3, ?4)")
                 .setParameter(1, code)
                 .setParameter(2, model)
                 .setParameter(3, ThreadLocalRandom.current().nextInt(1000, 20000))
@@ -70,7 +74,7 @@ class AirplaneRepository_Test
 
         @Test
         void __returnsEveryAirplane() {
-            final var codes = entityManagerFactory.callInTransaction(em -> new String[] {
+            final var codes = entityManagerFactory.callInTransaction(em -> new String[]{
                     persistAirplane(em).getAirplaneCode(),
                     persistAirplane(em).getAirplaneCode()
             });
@@ -85,7 +89,8 @@ class AirplaneRepository_Test
                     persistAirplane(em);
                 }
             });
-            assertThat(getRepositoryInstance().listAll()).hasSize(5).extracting(Airplane::getAirplaneCode).isSorted();
+            assertThat(getRepositoryInstance().listAll()).hasSize(5)
+                    .extracting(Airplane::getAirplaneCode).isSorted();
         }
 
         @Test
@@ -113,17 +118,20 @@ class AirplaneRepository_Test
         @Test
         void __returnsMakersWithCounts() {
             persist();
-            final var page = getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(10));
             assertThat(page.content())
                     .extracting(AirplaneRepository.MakerAirplaneCount::maker,
                                 AirplaneRepository.MakerAirplaneCount::airplanes)
-                    .containsExactlyInAnyOrder(tuple("Boeing", 3L), tuple("Airbus", 2L), tuple("Embraer", 1L));
+                    .containsExactlyInAnyOrder(tuple("Boeing", 3L), tuple("Airbus", 2L),
+                                               tuple("Embraer", 1L));
         }
 
         @Test
         void __orderedByAirplanesDescendingThenMaker() {
             persist();
-            final var page = getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(10));
+            final var page =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(10));
             assertThat(page.content()).extracting(AirplaneRepository.MakerAirplaneCount::maker)
                     .containsExactly("Boeing", "Airbus", "Embraer");
         }
@@ -131,11 +139,13 @@ class AirplaneRepository_Test
         @Test
         void __paged() {
             persist();
-            final var first = getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(2));
+            final var first =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(PageRequest.ofSize(2));
             assertThat(first.content()).extracting(AirplaneRepository.MakerAirplaneCount::maker)
                     .containsExactly("Boeing", "Airbus");
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectAirplaneCountsByMaker(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectAirplaneCountsByMaker(first.nextPageRequest());
             assertThat(second.content()).extracting(AirplaneRepository.MakerAirplaneCount::maker)
                     .containsExactly("Embraer");
         }

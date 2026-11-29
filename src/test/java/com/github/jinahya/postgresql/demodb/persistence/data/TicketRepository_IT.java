@@ -34,11 +34,14 @@ class TicketRepository_IT
         void __returnsTheTwoTicketsOfTheBooking0000EG() {
             final var list = getRepositoryInstance().listByBookRef("0000EG");
             assertThat(list)
-                    .extracting(Ticket::getTicketNo, t -> t.getBooking().getBookRef(), Ticket::getPassengerId,
+                    .extracting(Ticket::getTicketNo, t -> t.getBooking().getBookRef(),
+                                Ticket::getPassengerId,
                                 Ticket::getPassengerName, Ticket::getOutbound)
                     .containsExactly(
-                            tuple("0005434564147", "0000EG", "CA 1985281597520", "John Beland", true),
-                            tuple("0005434564152", "0000EG", "CA 1985281597520", "John Beland", false));
+                            tuple("0005434564147", "0000EG", "CA 1985281597520", "John Beland",
+                                  true),
+                            tuple("0005434564152", "0000EG", "CA 1985281597520", "John Beland",
+                                  false));
         }
 
         @Test
@@ -54,7 +57,8 @@ class TicketRepository_IT
 
         @Test
         void __returnsTheFivePassengersWithTheMostTickets() {
-            final var page = getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(5));
+            final var page =
+                    getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(5));
             assertThat(page.content())
                     .extracting(TicketRepository.PassengerTicketCount::passengerId,
                                 TicketRepository.PassengerTicketCount::passengerName,
@@ -69,11 +73,14 @@ class TicketRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(3));
+            final var first =
+                    getRepositoryInstance().selectTicketCountsByPassenger(PageRequest.ofSize(3));
             assertThat(first.content()).hasSize(3);
             assertThat(first.totalElements()).isGreaterThan(5L);
-            final var second = getRepositoryInstance().selectTicketCountsByPassenger(first.nextPageRequest());
-            assertThat(second.content()).extracting(TicketRepository.PassengerTicketCount::passengerId)
+            final var second =
+                    getRepositoryInstance().selectTicketCountsByPassenger(first.nextPageRequest());
+            assertThat(second.content()).extracting(
+                            TicketRepository.PassengerTicketCount::passengerId)
                     .startsWith("CA 0307652121299", "CA 0314814108732");
         }
 

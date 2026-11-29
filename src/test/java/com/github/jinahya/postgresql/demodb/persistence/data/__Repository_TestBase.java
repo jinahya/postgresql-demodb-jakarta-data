@@ -36,11 +36,12 @@ import java.util.Objects;
  * an {@link Instance} instead and selects the {@link #repositoryClass} from it, once per test.
  * <p>
  * One container per test method, the default of {@link EnableAutoWeld @EnableAutoWeld}: each test
- * has its own factory, and so, on {@code demonstration-test}, an empty schema of its own. The repository
- * is a {@code @Dependent} bean of the test instance, with its own {@link StatelessSession}, closed
- * when the container shuts down. A stateless session has no persistence context: each repository
- * call goes to the database, an entity it returns is detached, and a write needs a transaction of
- * the session's own ({@code session(getRepositoryInstance()).inTransaction(s -> ...)}).
+ * has its own factory, and so, on {@code demonstration-test}, an empty schema of its own. The
+ * repository is a {@code @Dependent} bean of the test instance, with its own
+ * {@link StatelessSession}, closed when the container shuts down. A stateless session has no
+ * persistence context: each repository call goes to the database, an entity it returns is detached,
+ * and a write needs a transaction of the session's own
+ * ({@code session(getRepositoryInstance()).inTransaction(s -> ...)}).
  *
  * @param <R> the type of the repository under test.
  * @param <T> the type of the entity of the repository.

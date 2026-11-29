@@ -27,13 +27,15 @@ class SeatRepository_IT
 
     // -----------------------------------------------------------------------------------------------------------------
 
-    @DisplayName("DEMODB_SEATS_B_01: listByAirplaneCodeAndFareConditions(airplaneCode, fareConditions)")
+    @DisplayName(
+            "DEMODB_SEATS_B_01: listByAirplaneCodeAndFareConditions(airplaneCode, fareConditions)")
     @Nested
     class ListByAirplaneCodeAndFareConditionsTest {
 
         @Test
         void __returnsTheTwentyEightBusinessSeatsOfTheA320neo() {
-            final var list = getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", "Business");
+            final var list =
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", "Business");
             assertThat(list).hasSize(28).allSatisfy(s -> {
                 assertThat(s.getAirplaneCode()).isEqualTo("32N");
                 assertThat(s.getFareConditions()).isEqualTo("Business");
@@ -44,14 +46,16 @@ class SeatRepository_IT
 
         @Test
         void __orderedBySeatNo() {
-            assertThat(getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", "Business"))
+            assertThat(
+                    getRepositoryInstance().listByAirplaneCodeAndFareConditions("32N", "Business"))
                     .extracting(Seat::getSeatNo).isSorted();
         }
 
         @Test
         void __nullArguments_npe() {
             final var repository = getRepositoryInstance();
-            assertThatThrownBy(() -> repository.listByAirplaneCodeAndFareConditions(null, "Business"))
+            assertThatThrownBy(
+                    () -> repository.listByAirplaneCodeAndFareConditions(null, "Business"))
                     .isInstanceOf(NullPointerException.class);
             assertThatThrownBy(() -> repository.listByAirplaneCodeAndFareConditions("32N", null))
                     .isInstanceOf(NullPointerException.class);
@@ -64,10 +68,13 @@ class SeatRepository_IT
 
         @Test
         void __returnsTheTenAirplanesWithTheirSeatCounts() {
-            final var page = getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(10));
+            final var page = getRepositoryInstance().selectSeatCountsByFareConditions(
+                    PageRequest.ofSize(10));
             assertThat(page.content())
-                    .extracting(c -> c.airplane().getAirplaneCode(), SeatRepository.AirplaneSeatCounts::economy,
-                                SeatRepository.AirplaneSeatCounts::comfort, SeatRepository.AirplaneSeatCounts::business,
+                    .extracting(c -> c.airplane().getAirplaneCode(),
+                                SeatRepository.AirplaneSeatCounts::economy,
+                                SeatRepository.AirplaneSeatCounts::comfort,
+                                SeatRepository.AirplaneSeatCounts::business,
                                 SeatRepository.AirplaneSeatCounts::seats)
                     .containsExactly(
                             tuple("32N", 138L, 0L, 28L, 166L),
@@ -84,10 +91,12 @@ class SeatRepository_IT
 
         @Test
         void __paged() {
-            final var first = getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(4));
+            final var first =
+                    getRepositoryInstance().selectSeatCountsByFareConditions(PageRequest.ofSize(4));
             assertThat(first.content()).hasSize(4);
             assertThat(first.totalElements()).isEqualTo(10L);
-            final var second = getRepositoryInstance().selectSeatCountsByFareConditions(first.nextPageRequest());
+            final var second = getRepositoryInstance().selectSeatCountsByFareConditions(
+                    first.nextPageRequest());
             assertThat(second.content()).extracting(c -> c.airplane().getAirplaneCode())
                     .containsExactly("76F", "77W", "789", "7M7");
         }

@@ -10,6 +10,7 @@ import jakarta.data.repository.Find;
 import jakarta.data.repository.OrderBy;
 import jakarta.data.repository.Query;
 import jakarta.data.repository.Repository;
+
 import java.util.List;
 
 /**
@@ -34,6 +35,7 @@ public interface TicketRepository
      * @param tickets       the number of tickets of the passenger.
      */
     record PassengerTicketCount(String passengerId, String passengerName, long tickets) {
+
     }
 
     /**

@@ -1,6 +1,6 @@
 /**
- * Jakarta Data repositories for the entities of the PostgreSQL Demonstration Database, which live one
- * package up: this project's own entities, each extending a mapped superclass of the upstream
+ * Jakarta Data repositories for the entities of the PostgreSQL Demonstration Database, which live
+ * one package up: this project's own entities, each extending a mapped superclass of the upstream
  * {@code postgres-demonstration-persistence} artifact.
  * <p>
  * Every repository here is an interface annotated {@link jakarta.data.repository.Repository}, named

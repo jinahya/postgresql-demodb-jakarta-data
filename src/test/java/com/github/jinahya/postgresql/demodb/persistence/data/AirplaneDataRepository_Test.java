@@ -31,9 +31,11 @@ class AirplaneDataRepository_Test
     /**
      * Persists a randomized airplane with the specified range and speed.
      */
-    private AirplaneData persistAirplane(final jakarta.persistence.EntityManager em, final int range,
+    private AirplaneData persistAirplane(final jakarta.persistence.EntityManager em,
+                                         final int range,
                                          final int speed) {
-        final var airplane = ObjectRandomizerUtils.newRandomizedInstanceOf(AirplaneData.class).orElseThrow();
+        final var airplane =
+                ObjectRandomizerUtils.newRandomizedInstanceOf(AirplaneData.class).orElseThrow();
         airplane.setRange(range);
         airplane.setSpeed(speed);
         em.persist(airplane);
@@ -48,13 +50,17 @@ class AirplaneDataRepository_Test
 
         @Test
         void __returnsEveryAirplane() {
-            final var codes = entityManagerFactory.callInTransaction(em -> new String[] {
-                    EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class).getAirplaneCode(),
-                    EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class).getAirplaneCode(),
-                    EntityPersisterUtils.newPersistedInstanceOf(em, AirplaneData.class).getAirplaneCode()
+            final var codes = entityManagerFactory.callInTransaction(em -> new String[]{
+                    EntityPersisterUtils.newPersistedInstanceOf(em,
+                                                                AirplaneData.class).getAirplaneCode(),
+                    EntityPersisterUtils.newPersistedInstanceOf(em,
+                                                                AirplaneData.class).getAirplaneCode(),
+                    EntityPersisterUtils.newPersistedInstanceOf(em,
+                                                                AirplaneData.class).getAirplaneCode()
             });
             final var list = getRepositoryInstance().listAll();
-            assertThat(list).extracting(AirplaneData::getAirplaneCode).containsExactlyInAnyOrder(codes);
+            assertThat(list).extracting(AirplaneData::getAirplaneCode)
+                    .containsExactlyInAnyOrder(codes);
         }
 
         @Test
@@ -80,7 +86,7 @@ class AirplaneDataRepository_Test
 
         // 10 hours, 5 hours, 2 hours
         private String[] persist() {
-            return entityManagerFactory.callInTransaction(em -> new String[] {
+            return entityManagerFactory.callInTransaction(em -> new String[]{
                     persistAirplane(em, 8000, 800).getAirplaneCode(),
                     persistAirplane(em, 4000, 800).getAirplaneCode(),
                     persistAirplane(em, 1600, 800).getAirplaneCode()
@@ -115,7 +121,8 @@ class AirplaneDataRepository_Test
             assertThat(first.content()).extracting(h -> h.airplane().getAirplaneCode())
                     .containsExactly(codes[0], codes[1]);
             assertThat(first.totalElements()).isEqualTo(3L);
-            final var second = getRepositoryInstance().selectHoursAtFullRange(first.nextPageRequest());
+            final var second =
+                    getRepositoryInstance().selectHoursAtFullRange(first.nextPageRequest());
             assertThat(second.content()).extracting(h -> h.airplane().getAirplaneCode())
                     .containsExactly(codes[2]);
             assertThat(second.hasNext()).isFalse();
