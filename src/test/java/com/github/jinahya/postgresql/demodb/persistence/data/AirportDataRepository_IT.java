@@ -35,7 +35,8 @@ class AirportDataRepository_IT
         void __returnsTheSixtyFiveAirportsOfMoscowTime() {
             final var list = getRepositoryInstance().listByTimezone(ZoneId.of("Europe/Moscow"));
             assertThat(list).hasSize(65)
-                    .allSatisfy(a -> assertThat(a.getTimezone()).isEqualTo("Europe/Moscow"));
+                    .allSatisfy(a -> assertThat(a.getTimezone())
+                            .isEqualTo(ZoneId.of("Europe/Moscow")));
             assertThat(list).extracting(AirportData::getAirportCode)
                     .startsWith("AAQ", "AER", "AMV", "ARH", "BKA", "BWO", "BZK", "CEE", "CKL",
                                 "CSH");
